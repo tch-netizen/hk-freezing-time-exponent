@@ -32,6 +32,7 @@ The expected final line is
 'HK.exact_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
+* [Final report](REPORT_FINAL.md) gives the result, theorem, digests and CI evidence.
 * [Proof guide](PROOF_GUIDE.md) maps the argument to the files.
 * [Verification instructions](REPRODUCE.md) explain the pinned build and checks.
 * [Independent review](REVIEW_FINAL.md) records the kernel replay and statement audit.

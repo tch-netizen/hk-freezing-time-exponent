@@ -15,7 +15,7 @@ jobs:
     env:
       LEAN_NUM_THREADS: "3"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Check frozen sources, project modules and pins
