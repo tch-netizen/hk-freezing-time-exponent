@@ -1,0 +1,15 @@
+/.lake/
+/tmp/
+/build/
+/logs/
+*.olean
+*.ilean
+*.olean.*
+*.trace
+*.log
+__pycache__/
+.venv/
+.env
+.env.*
+*.pem
+*.key

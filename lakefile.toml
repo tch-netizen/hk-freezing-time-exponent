@@ -1,0 +1,31 @@
+name = "HKFreezing"
+version = "0.1.0"
+defaultTargets = ["Challenge"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Challenge"
+srcDir = "lean"
+roots = [
+    "Challenge", "Sanity", "Fallback", "Exponent", "Update", "Fibers", "Barrier",
+    "SiteStep", "Lift", "Delay", "Energy", "ShortEdges", "Flux", "Finite",
+    "Lower", "ExponentBridge", "Reduction",
+    "Front", "Space", "Inactivity", "Drift", "Spread", "Reflection", "Loss", "Cross",
+    "Progress", "Counting", "Prefix", "Bottleneck", "Budget", "TwoEnds",
+    "Padding", "CubicTransfer", "Weighted", "Cut", "Stiffness", "Flow",
+    "Plan", "PlanReflection", "PlanStart", "Clock", "PulseCap", "RightRow",
+    "Clipped", "Comparisons", "PulseKernel", "Survival", "Tent", "StagePulse",
+    "Jensen", "Mixing", "Tail", "StageTail",
+    "Operator", "Window", "Contact", "Geometry", "Harmonic", "Reset", "PathBound",
+    "Wait", "CompareWindow", "WindowWait", "StageEnergy", "WireWeights", "RowFormula", "Half",
+    "Stage", "Layout", "Ordinary", "PlanWindow", "PlanRates", "Endpoint", "PlanMix",
+    "BlockSites", "Blocks", "Cumulative", "LoadedClip", "PlanClip", "PlanReset", "Intervals",
+    "PlanActivation", "LaunchStart", "OpenSites", "StrictTail", "WireMirror",
+    "LowerProfile", "LowerFlow", "LowerWire", "Pad", "PadStart", "PadBound", "PadStep",
+    "LowerEnd", "ReflectGeometry", "GapBand", "PlanGeometry", "PairInfluence", "PlanCap",
+    "History", "Switch", "Induction", "Solution"
+]
