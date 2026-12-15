@@ -27,5 +27,5 @@ roots = [
     "PlanActivation", "LaunchStart", "OpenSites", "StrictTail", "WireMirror",
     "LowerProfile", "LowerFlow", "LowerWire", "Pad", "PadStart", "PadBound", "PadStep",
     "LowerEnd", "ReflectGeometry", "GapBand", "PlanGeometry", "PairInfluence", "PlanCap",
-    "History", "Switch", "Induction", "Solution"
+    "History", "Switch", "Induction", "Solution", "EuclideanHK"
 ]

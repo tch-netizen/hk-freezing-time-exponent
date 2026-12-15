@@ -1,6 +1,6 @@
-# Freezing time of scalar Hegselmann–Krause dynamics
+# Freezing time of Hegselmann–Krause dynamics
 
-The worst-case number of synchronous updates grows as **Θ(n³)**. The Lean proof covers every sufficiently large population size for the lower bound and every positive size for the upper bound.
+On the line, the worst-case number of synchronous updates grows as **Θ(n³)**. In every positive Euclidean dimension the worst case is **Ω(n³)**. The same lower-bound constant works at every sufficiently large population size, in every dimension and at every prescribed positive radius.
 
 At each update, every person takes the mean opinion of all people within a common listening radius, including themselves. People at precisely the radius count. The first freezing time is the first round whose next update changes no opinion.
 
@@ -12,6 +12,10 @@ theorem exact_cubic : HK.GrowthExponent 3 ∧ ¬ HK.Statement :=
 ```
 
 The [frozen model](lean/Challenge.lean) and [exponent definition](lean/Exponent.lean) contain the full quantifiers. The theorem takes no arguments. In particular, a universal quadratic deadline is impossible.
+
+`HK.theta_cubic` in the same file states the scalar bounds together. Some profiles need at least a fixed positive multiple of n³ updates for every sufficiently large n. Every scalar profile with n ≥ 1 freezes by 194n³.
+
+[EuclideanHK.lean](lean/EuclideanHK.lean) proves `HK.Euclidean.cubic_lower`. Mapping scalar opinions to a coordinate line and scaling distances with the radius preserves neighbour sets, every update and the exact first freezing time. The model allows coincident opinions and collinear profiles. The upper bound here applies only to the scalar model.
 
 The construction starts with a long chain between two crowds. A new contact near the centre holds the next possible contact open. Each wait is at least quadratic in the family index. An estimate on the remaining excess pull lets the proof repeat this argument with the same constants. The constants are large and are not intended to predict the slowest small examples.
 
@@ -26,16 +30,24 @@ lake build
 lake env python3 scripts/verify.py
 ```
 
-The expected final line is
+The verifier checks all three theorem types without hypotheses. Its final lines are
 
 ```text
 'HK.exact_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HK.theta_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HK.Euclidean.cubic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-* [Final report](REPORT_FINAL.md) gives the result, theorem, digests and CI evidence.
+* [Original scalar report](REPORT_FINAL.md) gives the first release's theorem, digests and CI evidence.
 * [Proof guide](PROOF_GUIDE.md) maps the argument to the files.
 * [Verification instructions](REPRODUCE.md) explain the pinned build and checks.
-* [Independent review](REVIEW_FINAL.md) records the kernel replay and statement audit.
-* [Clean build evidence](evidence/clean-build.json) lists all reviewed source digests.
+* [Independent review](REVIEW_FINAL.md) records the original scalar kernel replay and statement audit.
+* [Clean build evidence](evidence/clean-build.json) records the source digests for that earlier review. Current checks run in [CI](.github/workflows/verify.yml).
 
 This repository records a machine-checked mathematical result. The independent review covers the formalization and verification, with no assessment of publication priority.
+
+## Numerical illustration only
+
+With Node.js, run `node scripts/replay_wire.js` from the repository root. The [replay](scripts/replay_wire.js) calls the [binary64 simulator](scripts/wire.js) and prints five JSON lines. The [saved observations](evidence/wire.jsonl) include every recorded activation. See [the field guide and replay check](REPRODUCE.md#numerical-illustration-only).
+
+These runs use a separate small-parameter family. Each stops when the chain leaves the monitored pattern of contacts. The exit round does **not** measure the first freezing time. Lean uses neither the scripts nor the data.

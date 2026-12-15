@@ -1,4 +1,4 @@
-"""Portable source checks and a fresh import of the public HK result."""
+"""Check the pinned sources, then verify three theorem types and their axiom reports."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,9 @@ FORBIDDEN = re.compile(
     r"macro_rules|initialize|builtin_initialize|setEnv|modifyEnv|addDecl|ofReduceBool|"
     r"ofReduceNat|evalConst|mkSorry)\b", re.IGNORECASE
 )
-EXPECTED = "'HK.exact_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]"
+HEADLINES = ("HK.exact_cubic", "HK.theta_cubic", "HK.Euclidean.cubic_lower")
+EXPECTED = [f"'{name}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+            for name in HEADLINES]
 
 
 def require(ok: bool, message: str) -> None:
@@ -49,7 +51,8 @@ def sources() -> list[str]:
         print(f"{digest}  lean/{path.name}")
     files = sorted((ROOT / "lean").rglob("*.lean"))
     modules = sorted(p.stem for p in files)
-    require("Solution" in modules, "Missing Solution.lean")
+    for required in ("Solution", "EuclideanHK"):
+        require(required in modules, f"Missing {required}.lean")
     require(sorted(config["lean_lib"][0]["roots"]) == modules, "Check Lake roots")
     for path in files:
         require(not path.is_symlink() and path.parent == ROOT / "lean" and
@@ -79,13 +82,29 @@ def probe(modules: list[str]) -> None:
     code = "\n".join("import " + m for m in modules) + """
 
 example : HK.GrowthExponent 3 ∧ ¬ HK.Statement := @HK.exact_cubic
-#print axioms HK.exact_cubic
+
+example :
+    (∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ n : ℕ, 0 < n → N₀ ≤ n →
+      ∃ R : ℝ, 0 < R ∧ ∃ x : HK.Profile n, ∃ T : ℕ,
+        HK.FirstFreeze R x T ∧ c * (n : ℝ)^3 ≤ (T : ℝ)) ∧
+    (∀ n : ℕ, 0 < n → ∀ R : ℝ, 0 < R → ∀ x : HK.Profile n,
+      ∃ T : ℕ, HK.FirstFreeze R x T ∧ T ≤ 194*n^3) := @HK.theta_cubic
+
+example :
+    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ n : ℕ, 0 < n → N₀ ≤ n →
+      ∀ d : ℕ, 0 < d → ∀ ρ : ℝ, 0 < ρ →
+        ∃ y : Fin n → EuclideanSpace ℝ (Fin d), ∃ T : ℕ,
+          HK.Euclidean.first ρ y T ∧ c * (n : ℝ)^3 ≤ (T : ℝ) :=
+  @HK.Euclidean.cubic_lower
+
 """
+    code += "".join(f"#print axioms {name}\n" for name in HEADLINES)
     result = subprocess.run(command, input=code.encode(), cwd=ROOT,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     report = result.stdout.decode("utf-8").strip()
     print(report)
-    require(result.returncode == 0 and report == EXPECTED, "Headline verification failed")
+    require(result.returncode == 0 and report.splitlines() == EXPECTED,
+            "Scalar or Euclidean theorem verification failed")
 
 
 if __name__ == "__main__":
