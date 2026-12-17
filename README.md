@@ -15,7 +15,7 @@ The [frozen model](lean/Challenge.lean) and [exponent definition](lean/Exponent.
 
 `HK.theta_cubic` in the same file states the scalar bounds together. Some profiles need at least a fixed positive multiple of n³ updates for every sufficiently large n. Every scalar profile with n ≥ 1 freezes by 194n³.
 
-[EuclideanHK.lean](lean/EuclideanHK.lean) proves `HK.Euclidean.cubic_lower`. Mapping scalar opinions to a coordinate line and scaling distances with the radius preserves neighbour sets, every update and the exact first freezing time. The model allows coincident opinions and collinear profiles. The upper bound here applies only to the scalar model.
+[EuclideanHK.lean](lean/EuclideanHK.lean) proves `HK.Euclidean.cubic_lower`. Mapping scalar opinions to a coordinate line and scaling distances with the radius preserves neighbour sets, every update and the exact first freezing time. The model allows coincident opinions and collinear profiles. For the dimension-independent upper bound and its separate verification instructions, see [highdim](highdim/README.md).
 
 The construction starts with a long chain between two crowds. A new contact near the centre holds the next possible contact open. Each wait is at least quadratic in the family index. An estimate on the remaining excess pull lets the proof repeat this argument with the same constants. The constants are large and are not intended to predict the slowest small examples.
 
