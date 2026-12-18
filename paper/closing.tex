@@ -1,0 +1,148 @@
+\section{Numerical illustration}\label{sec:illustration}
+This section reports exploratory floating-point computations only.
+It uses a smaller, differently tuned family. No measured value is
+used in the proof. The purpose is to show what successive contacts
+look like at population sizes accessible to simulation.
+
+With end mass $m$ put $p'=\lfloor3m/50\rfloor$ and
+$b'=2\lfloor m/60\rfloor$. Use unit radius and the complete mass list
+\[
+ \begin{gathered}
+ (m,1,4,2,3,2,5,1),\quad (6,1)^{p'},\quad (8,1,6,1)^{b'},\\
+ (6,1)^{p'-1},\quad(5,2,3,2,4,1,m).
+ \end{gathered}
+\]
+For the first two gaps, reflected also at the other end, set
+\[
+ g_1=1-\frac{14}{5m},\qquad
+ g_0=\frac{4g_1}{m+5-4m/(m+1)}.
+\]
+Use $4(1+1/(200m))/(w_iw_{i+1})$ for the other gaps. The program
+starts at time zero, checks each consecutive gap and two-gap span
+and records first contacts across a mass eight. While all gaps
+are positive, consecutive sites are in range and the only extra
+contacts are across the designated triples, it computes site
+displacements from signed neighbour distances and multiplicities,
+then adds the differences of displacements to the gaps. It uses
+binary64 arithmetic. The exit round is the first state outside
+this pattern. In each row it was detected by $g_0+g_1\le1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory runs. The two middle time columns give the first
+and last additions across a mass eight. Exit is the end of the
+observed graph pattern. The runs do not measure freezing times.}
+\label{tab:illustration}
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $n$ & Triples & First & Last & Exit\\
+\midrule
+120 & 430 & 4 & 107 & 1\,283 & 2\,490\\
+240 & 832 & 8 & 342 & 11\,130 & 15\,540\\
+480 & 1\,636 & 16 & 1\,243 & 90\,331 & 107\,896\\
+960 & 3\,258 & 32 & 4\,998 & 729\,860 & 799\,417\\
+1\,440 & 4\,880 & 48 & 11\,326 & 2\,471\,314 & 2\,627\,521\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The additions occurred in reflected pairs from the outside in.
+For example, the last row has 24 distinct addition times. The long
+interval between the first and last additions motivated the repeated
+delay estimate. Threshold decisions in these runs are subject to
+roundoff. Neither the asymptotic rate of this small-parameter family
+nor the optimal leading constant is inferred from the table.
+
+\section{Formal verification and reproducibility}\label{sec:formal}
+The proofs use Lean 4.19.0 and the following revisions.
+\begin{center}
+\small
+\url{https://github.com/tch-netizen/hk-freezing-time-exponent}\\[3pt]
+\begin{tabular}{rl}
+Proof & \texttt{907f59834bd759fb27c7f38565d16424af7512e8}\\
+Mathlib & \texttt{c44e0c8ee63ca166450922a373c7409c5d26b00b}
+\end{tabular}
+\end{center}
+\noindent
+At this proof revision the
+\href{https://github.com/tch-netizen/hk-freezing-time-exponent/actions/runs/50131114931}{scalar run 50131114931}
+checked the original 104 modules, including the line embedding.
+The \href{https://github.com/tch-netizen/hk-freezing-time-exponent/actions/runs/50131114989}{Euclidean run 50131114989}
+rebuilt these and 37 additional modules from source. The two
+workflows check the pinned definitions and the types and axiom
+reports of the main theorems.
+
+In \texttt{Solution.lean}, the two
+unconditional results are \texttt{HK.theta\_cubic}, with the
+quantifiers of Theorem~\ref{thm:main}, and
+\[
+ \texttt{HK.exact\_cubic}\ \colon\
+ \texttt{HK.GrowthExponent 3}\ \land\ \neg\texttt{HK.Statement}.
+\]
+Here \texttt{GrowthExponent} requires finite uniform bounds at every
+size and both exponent inequalities at every sufficiently large size
+for each positive slack. The quadratic statement allows any positive
+integer constant.
+
+The theorem \texttt{HK.Euclidean.cubic\_lower} in \texttt{EuclideanHK.lean}
+proves Corollary~\ref{cor:dim}. The file
+\path{highdim/lean/HDResult.lean} adds the two estimates of
+Theorem~\ref{thm:hd} to this namespace as \texttt{seven\_halves}
+and \texttt{terminal\_bound}.
+The theorem \texttt{subquartic} takes $\varepsilon=1/2$ in the
+bound $Cn^{4-\varepsilon}$. The theorem \texttt{freezing\_bounds}
+pairs this with the uniform cubic lower bound. All these results
+are unconditional. No theorem from the HK literature is used as a
+premise. For each main theorem, the output of
+\texttt{\#print axioms} lists only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+With Git, Elan and Python 3.11 or later, run the following commands.
+\begin{small}
+\begin{verbatim}
+git clone https://github.com/tch-netizen/hk-freezing-time-exponent
+cd hk-freezing-time-exponent
+git checkout 907f59834bd759fb27c7f38565d16424af7512e8
+python3 -B scripts/verify.py --sources-only
+python3 -B highdim/verify_highdim.py --sources-only
+lake exe cache get
+lake build
+lake env python3 -B scripts/verify.py
+lake env python3 -B -u highdim/verify_highdim.py --jobs 3
+\end{verbatim}
+\end{small}
+The last verifier builds the combined source tree in a fresh
+directory. Use \texttt{--jobs 1} to reduce peak memory.
+
+To reproduce Table~\ref{tab:illustration}, run
+\texttt{node scripts/replay\_wire.js} with Node.js in the same
+checkout. A separate CI step compares its five records with
+\texttt{evidence/wire.jsonl}. Lean uses no simulation data.
+
+\section{Open questions}
+\emph{Leading constant.} Does $T(n)/n^3$ converge? Even bounds on its
+limit inferior and limit superior much closer together than those of
+Theorem~\ref{thm:main} would help distinguish waste in the estimates
+from inefficiency in the construction.
+
+\emph{Dimension.} The cubic upper bound remains open even for
+$d=2$. Ye and Goel~\cite{YG} conjecture cubic order in higher
+dimensions. Does each fixed $d\ge2$ admit a cubic upper bound?
+Can the same constant work for all $d$? When a final group contains
+a fixed positive fraction of the population, $M$ is of order $n^2$.
+The refined upper bound in Theorem~\ref{thm:hd} then still has
+order $n^{7/2}$.
+
+\section*{Use of AI and responsibility}
+Claude (Anthropic) assisted with problem selection and review.
+Under the direction of Ting-Chun Huang, OpenAI Codex agents produced
+the construction, mathematical proofs and Lean formalization, and
+assisted in drafting and checking the manuscript. All new theorem
+claims, including the scalar bounds and both Euclidean bounds,
+were machine-checked in Lean. The historical discussion and
+floating-point illustration are separate from those checks.
+Ting-Chun Huang takes full responsibility for the paper.
+
+\bibliographystyle{amsplain}
+{\raggedright\bibliography{references}}
+\end{document}

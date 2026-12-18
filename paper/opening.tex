@@ -1,0 +1,204 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,graphicx,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=5.85in,textheight=8.8in,centering]{geometry}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Lean-Verified Bounds on Hegselmann-Krause Freezing Time in Every Dimension},
+  pdfauthor={Ting-Chun Huang}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\leanmap}[1]{\par\smallskip{\small\raggedright\noindent\emph{Lean correspondence.} #1\par}}
+\raggedbottom
+\begin{document}
+\title[Hegselmann--Krause Freezing Time in Every Dimension]{Lean-Verified
+Bounds on Hegselmann--Krause\\Freezing Time in Every Dimension}
+\author{Ting-Chun Huang}
+\address{Yuanpei College, Peking University, Beijing, China}
+\email{2300017770@stu.pku.edu.cn}
+\date{}
+\subjclass[2020]{Primary 91D30, Secondary 93A16}
+\keywords{Opinion dynamics, bounded confidence, freezing time, averaging,
+Hegselmann--Krause model, formal verification}
+\begin{abstract}
+We prove that synchronous Hegselmann--Krause dynamics with $n$
+labelled agents in Euclidean space reach a fixed profile within
+$116816n^{7/2}$ rounds. At each step every agent takes the mean of
+the opinions in a closed ball about its current opinion.
+Our bound improves Martinsson's $O(n^4)$ estimate. The constant is independent
+of the dimension and the common positive confidence radius. The proof
+combines the usual truncated energy with a potential on pairs of
+agents whose weights vary continuously as contacts change.
+On the line we prove a sharp order of $\Theta(n^3)$, with an upper
+bound of $194n^3$. A symmetric chain forces a succession of long waits
+between new contacts. Ye and Goel obtained a cubic lower bound on the
+line in concurrent work. Embedding the chain in a line preserves the
+first freezing time, giving an $\Omega(n^3)$ lower bound in every
+positive dimension. Whether the cubic upper bound holds even in the
+plane remains open. We formalize both upper bounds, the lower bound
+and the embedding in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+How long can a group keep changing its opinions if each person listens
+only to those already close enough? In the Hegselmann--Krause model
+the group can split permanently, so agreement on a single opinion is
+too much to ask. Even when the set of neighbours stays unchanged for
+many rounds, the opinions can continue to move. We ask for the first
+round at which every opinion stays exactly where it is.
+
+\subsection{Model and result}
+We use the common-radius model described by Hegselmann and
+Krause~\cite{HK}, building on earlier work of Krause.
+Fix $n\ge1$, $R>0$ and a real opinion $x_i(0)$ for each of $n$
+labels. At integer times $t\ge0$ the rule is
+\begin{equation}\label{eq:hk}
+ N_i(x)=\{j:|x_j-x_i|\le R\},\qquad
+ x_i(t+1)=\frac{1}{|N_i(x(t))|}\sum_{j\in N_i(x(t))}x_j(t).
+\end{equation}
+The test includes $i$ and both endpoints. Equal values enter once per
+label. Everyone uses the same old profile. Write $T_R(x(0))$ for
+the least $t\ge0$ with $x(t+1)=x(t)$, allowing infinity if there is
+no such time. A fixed initial profile thus has time zero. Put
+\[
+ T(n)=\sup_{R>0,\ x(0)\in\R^n}T_R(x(0)).
+\]
+
+\begin{theorem}\label{thm:main}
+There exist $\kappa>0$ and $n_0$ such that for every $n\ge n_0$
+some radius and initial profile have first freezing time at least
+$\kappa n^3$. For every $n\ge1$, every $R>0$ and every scalar initial
+profile, the first freezing time exists and is at most $194n^3$.
+In particular $T(n)=\Theta(n^3)$.
+\end{theorem}
+
+The upper bound makes the supremum a maximum, since the attainable
+times form a nonempty bounded set of integers. For each $\delta>0$
+we consequently have
+\[
+ n^{3-\delta}\le T(n)\le n^{3+\delta}
+ \quad\text{for every sufficiently large }n,
+\]
+by taking $n^\delta\ge\max\{1/\kappa,194\}$. The ratio $T(n)/n^2$
+is unbounded. Thus there is no uniform quadratic deadline, even if
+one asks only for some unchanged update by that deadline.
+
+\begin{corollary}\label{cor:dim}
+In $\R^{D'}$ use \eqref{eq:hk} with Euclidean distance and the vector
+mean. For every $n\ge n_0$, every integer $D'\ge1$ and every
+prescribed radius $\rho>0$, there is a labelled profile with finite
+first freezing time at least $\kappa n^3$.
+\end{corollary}
+
+For the vector rule, write $T_d(n)$ for the corresponding worst
+first freezing time in $\R^d$. A contact now includes the entire
+boundary of the closed ball. The following bound needs neither
+connectivity nor a bound on the initial diameter.
+
+\begin{theorem}\label{thm:hd}
+For all integers $d,n\ge1$, all $R>0$ and all profiles of $n$
+labelled agents in $\R^d$, the first freezing time $T$ exists and
+satisfies
+\[
+ T\le 116816\,n^{7/2}.
+\]
+More precisely, if the distinct final positions carry groups of
+sizes $a_1,\ldots,a_s$ and $M=\sum_{\ell=1}^s a_\ell^2$, then
+$T\le n+116815\,M\sqrt{nM}$.
+\end{theorem}
+
+Together with Corollary~\ref{cor:dim}, this gives
+$\kappa n^3\le T_d(n)\le116816\,n^{7/2}$ for all $n\ge n_0$,
+uniformly in $d\ge1$. Thus any growth exponent for a fixed
+dimension lies in $[3,7/2]$. Indeed, even the lower and upper
+limits of $\log T_d(n)/\log n$ lie in this interval. We do not
+know whether these limits coincide for $d\ge2$.
+
+\subsection{Earlier work and scope}
+In concurrent work, Ye and Goel~\cite[Theorem~1.1]{YG} obtained
+the cubic lower bound on the line and observed that it carries
+over to higher dimensions. We give an independent construction
+and a Lean~4 verification of both scalar bounds, the embedding
+and Theorem~\ref{thm:hd}. The scalar upper order is due to
+Bhattacharyya, Braverman, Chazelle and Nguyen~\cite{BBCN} and,
+by a different argument, Mohajer and Touri~\cite{MT}. Our
+formalization includes a proof of this known order. The
+coefficient $194$ is a convenient one for that proof.
+
+For the local averaging rule on the line, Mart\'inez et al.~\cite{MCBF}
+gave a linear lower bound and an $O(n^5)$ upper
+bound in the setting of robotic rendezvous. Touri and
+Nedi\'c~\cite{TN} obtained an $O(n^4)$ bound using an adjoint process.
+The two cubic bounds~\cite{BBCN,MT} appeared as preprints in 2012.
+Wedin and Hegarty~\cite{WH} showed that a line of agents with large
+groups at the ends can take $\Omega(n^2)$ rounds. In contrast, for
+a chain with equal spacings of one confidence radius, Hegarty and
+Wedin~\cite{HW} obtained $5n/6+O(1)$. Kurz~\cite{KurzControl}
+raised the possibility of a quadratic upper bound for the unaided
+process. See also the survey of Bernardo et al.~\cite{Survey},
+the finite-population computations of Kurz~\cite{Kurz} and the
+discussion of the mean rule in~\cite{Ordinal}.
+
+In several dimensions Chazelle~\cite{Chazelle} used total $s$-energy
+to bound the number of rounds. Bhattacharyya et al.~\cite{BBCN}
+obtained $O(n^{10}d^2)$ and a planar $\Omega(n^2)$ example using a
+regular polygon. Etesami and Ba\c{s}ar~\cite{EB} obtained $n^8+n$
+without a connectivity assumption. Martinsson~\cite{Martinsson}
+reduced the dimension-independent upper bound to $O(n^4)$.
+See respectively Theorems~4.4 and~5.1, Theorem~2 and
+Theorem~1.1 in the linked preprints of these three papers.
+Theorem~\ref{thm:hd} saves a factor of $\sqrt n$ in this last
+upper estimate. It uses a second potential to measure progress
+when the usual energy changes very little.
+
+\emph{Comparison with Ye and Goel.}
+Both constructions use a symmetric chain with heavy endpoints and
+triples whose outer agents start just beyond one another's range.
+Both track the pull across a cut, called tension in~\cite{YG} and
+pressure here. Ye and Goel use an outer and an inner buffer and
+analyse successive cycles of the chain~\cite[Sections~3--4]{YG}.
+Our chain uses a repeated block of two masses between a short
+transition region and the triples. We estimate the delay between
+possible contacts by a return bound for an averaging operator and
+control the remaining excess pressure using its weighted adjoint.
+The proof allows the next contact to lie beyond the entire time
+interval under study.
+
+The common radius is important. Among the October--November 2026
+preprints on heterogeneous systems, \cite{HetGraph} distinguishes
+stabilization of the neighbour graph from convergence of opinions.
+Examples of nonconvergence are given in~\cite{HetBC} for bounded
+confidence and in~\cite{HetBI} for bounded influence.
+The periodic constructions of~\cite{HetCycles} concern heterogeneous
+systems in higher dimensions with non-Euclidean norms. Another
+variation replaces the mean by an ordinal rule~\cite{Ordinal}.
+Our theorem concerns only the simultaneous arithmetic mean with a
+single common radius.
+
+\subsection{Organization and verification}
+Sections~\ref{sec:plan}--\ref{sec:induct} prove the scalar lower
+bound. The central estimates are Lemmas~\ref{lem:wait}
+and~\ref{lem:reset}. Section~\ref{sec:euclidean} embeds the scalar
+example and Section~\ref{sec:upper} proves the scalar upper bound.
+Section~\ref{sec:hd} proves the upper bound in every dimension
+independently of the scalar argument.
+We give module names for comparison with Lean. These indicate the
+corresponding parts of the formal proof, which often separates a
+matrix argument from its application to the chain. The intervening
+calculations and observations, such as attainment of the integer
+maximum, are an informal exposition of the argument. We distinguish
+literature and numerical evidence from the formal results.
+
+\leanmap{Challenge and Exponent define the scalar process and clocks.
+Solution proves \texttt{HK.theta\_cubic} and \texttt{HK.exact\_cubic}.
+EuclideanHK defines the vector model and proves the corollary.
+HighDimChallenge specifies the uniform bounds. HDResult proves
+\texttt{HK.Euclidean.seven\_halves} and
+\texttt{HK.Euclidean.terminal\_bound}.}

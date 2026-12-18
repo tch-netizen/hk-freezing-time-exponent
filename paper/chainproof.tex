@@ -1,0 +1,174 @@
+\section{A line of groups with successive new contacts}\label{sec:plan}
+\subsection{How a long delay can be repeated}
+A large group near the left end of a chain moves only a little towards
+the one person it hears outside the group. A second large group at the
+right end plays the same role. The difficulty is to use these same two
+groups for a long sequence of delays. For this we intersperse triples of
+sites of multiplicities $1,c,1$. The two singletons start just out of
+range of each other. If they come within range, they add a direct
+pull across \emph{both} gaps of their triple. We call this event a
+\emph{switch}. There is a simultaneous switch in the reflected half.
+
+The extra pull spreads along the line by averaging. We will show that
+enough of it returns to the vicinity of the switch to keep the next
+triple out of range for a quadratic number of steps. We must also show
+that sufficiently little remains concentrated there if the next
+switch occurs. The first estimate gives the delay. The second
+allows us to repeat the argument without losing control of the geometry.
+A long stretch with no switches protects the two end groups throughout.
+
+\subsection{Parameters and initial conditions}
+In the lower-bound proof the radius is one. We group labels by
+their initial opinion, calling each such group a site. Labels in a site
+always see the same labels and hence stay together. If $w_i$ is the
+number of labels at site $i$, the update is thus exactly the mean of the
+sites in range weighted by $w_i$. Equality before and after an update
+at every site is equivalent to equality at every label.
+
+Fix an integer $k\ge2$ and set
+\begin{equation}\label{eq:par}
+ q=10^{12},\quad c=2q,\quad d=3q/2,\quad
+ p=q^{120}k,\quad m=1000qp,\quad H=8+2p+4k.
+\end{equation}
+The $H$ masses strictly to the left of the centre are
+\begin{equation}\label{eq:mass}
+ (m,1,q,2,3q/4,2,5q/4,1),\qquad (d,1)^p,\qquad(c,1,d,1)^k,
+\end{equation}
+where powers denote repetition. Append one mass $d$ and then the
+reversed list. Number the sites from $0$ to $2H$. Write $x_i$ for site
+positions, $g_i=x_{i+1}-x_i$ for gaps and $a_i=w_iw_{i+1}$.
+Take $x_0(0)=0$ and form the positions by adding the lengths given by
+\begin{equation}\label{eq:initial}
+ a_i g_i(0)=
+ \begin{cases}
+ q-1/m & i=0,1,\\
+ q+1/m^2 & 2\le i<H,
+ \end{cases}
+ \qquad g_{2H-1-i}(0)=g_i(0) \quad (0\le i<H).
+\end{equation}
+Reflection in $x_H(0)$ followed by reversal of the sites preserves
+the data and commutes with the update. The centre is fixed and the gaps
+remain symmetric. We work mainly with the left gaps $0,\ldots,N$, where
+$N=H-1$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{chain.pdf}
+\caption{The construction, schematically. Numbers at the sites denote
+multiplicities and brackets mark repeated blocks. The chain is
+reflected at the centre. The arc joins the singletons flanking one mass
+$c$. The next two singletons are still more than one unit apart.
+Distances and group sizes are not drawn to scale.}\label{fig:chain}
+\end{figure}
+
+For $0\le j<k$ the two gaps in triple $j$ have indices
+\[
+ f_j=7+2p+4j,\qquad f_j+1 .
+\]
+Their ordinary stiffnesses $a_i$ are both $c$. Their initial sum is
+$1+1/(qm^2)$. At \emph{rank} $r$ the graph of distinct sites has
+all consecutive edges and, in each half, the extra edge across the two
+gaps in triple $j$ exactly for $j<r$. In particular rank zero means a
+path. These graphs are predictions to be checked against the distances
+at each step. We only need ranks $0\le r<k$. Throughout the proof,
+a segment at rank $r$ is a sequence of updates in which the sites
+are strictly ordered and have the verified rank-$r$ graph at the
+\emph{input} to each update. The last output need not have that
+graph. A span is the sum of the two signed gaps, and we check
+positivity of all new gaps before interpreting spans as distances.
+
+\begin{proposition}\label{prop:delay}
+The profile \eqref{eq:initial} changes at every update from time $t$
+to $t+1$ with $2t\le k^3$.
+\end{proposition}
+We will prove the proposition in Section~\ref{sec:induct}. Large fixed
+constants allow room in both estimates on the spreading of the extra
+pull. Only $k$ varies. In particular both the population and the number
+of potential switches grow linearly with $k$.
+
+\leanmap{Weighted, Plan, PlanReflection, WireMirror, PlanStart.}
+
+\section{Pressure and one update}\label{sec:op}
+\subsection{An exact equation on gaps}
+Fix the graph of a rank $r$. Let $D_i$ be the total mass heard by
+site $i$, including $w_i$, and put $M_i=w_iD_i$. Define the pressure
+$F_\ell$ across gap $\ell$ by
+\[
+ F_\ell=\sum_{i\le\ell<j,\ i\sim j} w_iw_j(x_j-x_i).
+\]
+In $F_i-F_{i-1}$ the edges passing over site $i$ cancel. Dividing by
+$M_i$ gives the displacement of that site. On the left half this reads
+\begin{equation}\label{eq:velocity}
+ v_0=F_0/M_0,\qquad v_i=(F_i-F_{i-1})/M_i\ (1\le i\le N),
+ \qquad v_H=0 .
+\end{equation}
+The gaps change to $g'_i=g_i+v_{i+1}-v_i$.
+The linear relation $F=Kg$ has a scalar block $a_i$ on each ordinary
+gap and on each switched pair $f,f+1$ it has the block
+\[
+ K_{\{f,f+1\}}=
+ \begin{pmatrix}c+1&1\\1&c+1\end{pmatrix}.
+\]
+Indeed, the extra edge contributes the span $g_f+g_{f+1}$ to both
+pressures. Write $\mathbf1$ for the all-ones vector and $e_i$ for a
+coordinate vector. The entries of $W=K^{-1}\mathbf1$ are $1/a_i$ on
+ordinary gaps and $1/(c+2)$ on a switched pair. Thus $W_0=1/m$ and
+\begin{equation}\label{eq:weights}
+ 1/(3q)\le W_i\le1/q\qquad(1\le i\le N).
+\end{equation}
+
+Let $L$ be the symmetric path Laplacian on the left gaps with an
+edge of conductance $1/M_i$ between $i-1$ and $i$ for $1\le i\le N$.
+Each edge contributes the difference from the neighbouring value times
+the conductance. Equations~\eqref{eq:velocity} give
+\begin{equation}\label{eq:operator}
+ \widetilde F=Kg'=PF-mv_0e_0,\qquad P=I-KL .
+\end{equation}
+We call $\widetilde F$ tentative because the new positions are evaluated
+on the old graph. In particular it is meaningful even on a step that
+changes the graph. Symmetry of $L,K$ and $L\mathbf1=0$ give
+\begin{equation}\label{eq:balance}
+ P\mathbf1=\mathbf1,\qquad W^TP=W^T,\qquad PK=KP^T .
+\end{equation}
+If just the first available triple switches, its new span $s$ is added
+to both corresponding entries of $\widetilde F$ to obtain the actual
+$F'$. The reflected event only affects the other half.
+
+\subsection{Coefficients}
+An ordinary row $i$ has entries $\alpha_i=a_i/M_i$ to the left and
+$\beta_i=a_i/M_{i+1}$ to the right, with missing entries set to zero.
+The diagonal is $1-\alpha_i-\beta_i$. Each of the two denominators in
+$w_{i+1}/D_i+w_i/D_{i+1}$ contains at least $w_i+w_{i+1}$.
+For $i\ge1$ both contain at least one more label. In particular
+$P_{ii}\ge 1/(w_i+w_{i+1}+1)\ge 1/(3q)$ there for ordinary rows.
+At zero $M_0=m(m+1)$ and $M_1=m+q+1$. Even after subtracting the
+term $mv_0$, the diagonal coefficient is
+$1-m/(m+q+1)-1/(m+1)>0$.
+
+Put $D=c+d+2$. In a switched pair write $f$ for its left gap and
+$g=f+1$ for its right gap when used as an index. The three site
+inertias are $D,c(c+2),D$. Multiplying out $I-KL$ gives the following
+two rows on columns $f-1,f,g,g+1$,
+\begin{equation}\label{eq:block}
+ \begin{pmatrix}
+ (c+1)/D & 1-(c+1)/D-1/(c+2) & 1/(c+2)-1/D & 1/D\\
+ 1/D & 1/(c+2)-1/D & 1-(c+1)/D-1/(c+2) & (c+1)/D
+ \end{pmatrix}.
+\end{equation}
+All entries are positive. In particular $P$ is stochastic. We record
+the bounds
+\begin{equation}\label{eq:rates}
+ \begin{split}
+ 1\le M_i\le 8q^2 &\quad(2\le i\le 2H-2),\\
+ P_{ii}\ge1/(3q) &\quad(1\le i\le N),\\
+ P_{i,i-1}\ge1/(8q) &\quad(2\le i\le N).
+ \end{split}
+\end{equation}
+For the first, even sites in this range have mass at most $2q$ and
+hear at most four labels at other sites. Odd sites have mass at most two and
+hear at most $4q+3$ labels in total. For an ordinary left coefficient
+use $a_i\ge q$. In \eqref{eq:block} the smaller left coefficient is
+$d/((c+2)D)\ge1/(8q)$, and the diagonal is at least $1/(3q)$
+by \eqref{eq:par}.
+
+\leanmap{Cut, Stiffness, Flow, Half, RowFormula, Blocks, PlanRates, PlanMix.}

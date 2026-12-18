@@ -1,0 +1,137 @@
+\section{Checking the graph and completing the lower bound}\label{sec:induct}
+\subsection{Pointwise bounds and geometry}
+We use two alternatives at a current state. Ordinarily all pressures
+are at most $q+3/5$. Immediately after a switch they are at most
+$q+1/10$ except on the switched pair where they are at most
+$q+11/10$. The latter alternative follows from \eqref{eq:small} and
+$s\le1$. In either case
+\begin{equation}\label{eq:cap}
+ \max_i\widetilde F_i\le q+3/5 .
+\end{equation}
+For the first case this is stochasticity and a nonnegative load.
+For the second, the two columns of the last switched pair have
+combined coefficient $d/D$ in either row of that pair by
+\eqref{eq:block}, also $d/D$ in the two adjacent ordinary rows and
+zero elsewhere. Thus the maximum is at most $q+1/10+d/D<q+3/5$.
+
+We now verify the graph using the new lengths and tentative pressures,
+assuming the comparisons proved above. Every previously switched pair
+has new span $(\widetilde F_f+\widetilde F_g)/(c+2)<1$ by
+\eqref{eq:cap}, so it keeps its edge. In such a pair each length is
+the pressure minus the span, divided by $c$. Hence it lies between
+$(q-B/m-1)/c$ and $(q+3/5)/c$, since the span is positive by the
+floor. At ordinary indices from $2$ on, the lengths are the reference
+lengths $q/a_i$ multiplied by a factor in
+$[1-B/(qm),1+3/(5q)]$. In the initial transition these reference
+lengths, starting at index two, are
+\[
+ 1/2,\quad 2/3,\quad 2/3,\quad 2/5,\quad 4/5 .
+\]
+Thereafter they are $2/3$ except for the two halves of each designated
+span, which have reference length $1/2$. All lengths here are strictly
+between zero and one. The first gap is positive and at most
+$(q+3/5)/m<1$. The second is positive and at most one by
+Lemma~\ref{lem:pad}.
+
+The first two lengths together exceed one by \eqref{eq:end}.
+For any other two consecutive gaps outside a designated pair
+the reference sum is at least $16/15$, including the second and
+third gaps and the two at the centre. If one of the two is switched
+its neighbour outside its own pair has reference length $2/3$.
+Every length from gap one on is at least its reference length times
+$1-(1+B/m)/q$, so these sums all exceed one. Every interval of
+three or more gaps contains such a nondesignated pair. This proves
+that only a designated pair can add a new edge. By
+Section~\ref{sec:order} only the first open one on each side can do
+so. For this pair equality of the span to one counts as contact.
+The same checks at time zero use the prescribed pressures,
+$g_1(0)<1$, \eqref{eq:end} and the strict initial spans. Hence the
+initial graph really is a path.
+
+\subsection{The time induction}
+\begin{proof}[Proof of Proposition~\ref{prop:delay}]
+At time $t$ with $2t\le k^3$ we maintain rank $r<k$ and its verified
+graph, the clipped and strict orders, the comparisons $\ell_i\le F_i$
+for $i\le b$ and $U_i\le V_i$ for $i\le J$, the bound $E(F)\le2/q$
+and the pointwise alternatives above. We also keep the segment since
+entry to that rank, starting at time $u$, with the same graph and
+bounds throughout. If $r>0$, the entry has the pulse
+\eqref{eq:span} on the preceding pair, all pressures from its right
+gap onwards exceed $q$, and
+\begin{equation}\label{eq:clock}
+ u\ge (r-1)k^2 .
+\end{equation}
+At time zero take $u=r=0$. The path check, \eqref{eq:initial},
+Lemmas~\ref{lem:floor} and~\ref{lem:pad} and the initial excess estimate
+give all these properties.
+
+Suppose $2(t+1)\le k^3$. Advance the positions once on the verified
+graph. For the tentative pressures we have the clipped and strict
+orders, the floor and \eqref{eq:excess}. Hence the upper comparison
+is available before any decision about changes of graph. Apply
+\eqref{eq:cap} and the geometry check. These checks assume nothing
+about the new graph or its excess. If there is no candidate, we
+extend the segment by one. Otherwise the new contact occurs on both
+sides. If $r>0$, Lemma~\ref{lem:wait}, applied through the tentative
+step, gives $t+1-u>t_0\ge k^2$. Thus $t+1>rk^2$, also true for
+the first switch. We cannot have $r+1=k$, for then
+$t+1>(k-1)k^2\ge k^3/2$ since $k\ge2$.
+
+Use Lemma~\ref{lem:reset} on the same segment to obtain
+\eqref{eq:small}. Adding the span now gives the second pointwise
+alternative, restores the excess bound and supplies the pulse.
+Equations~\eqref{eq:prefix} and \eqref{eq:span} restore clipped
+order and give the new strict tail. The lower comparison weakens
+when the degrees increase, and the $U_i$ are unchanged by recomputing
+pressure. Start a new segment with rank $r+1$ and $u=t+1$.
+This proves the induction without assuming that a future switch
+ever occurs. At every time covered by it the leftmost site moves by
+at least $v_*>0$.
+\end{proof}
+
+\subsection{Passing to every sufficiently large population}
+The population of the construction is at most $Ak$ for the integer
+\[
+ A=2q\bigl(17+2(2q^{120}+4)\bigr)+2\cdot1000q^{121}.
+\]
+Indeed there are $2H+1$ sites, each of mass at most $2q$ apart from
+the two end masses $m$. For any $n\ge3A$, choose
+$k=\lfloor n/A\rfloor\ge2$. Add the remaining labels, if any, at
+one point two radii above the initial maximum. They remain there and
+the original labels remain in their initial convex hull, by induction
+using the averaging rule. Neither set ever hears the other. Therefore
+the fixed-step tests agree at every time, including the first fixed
+time. By Theorem~\ref{thm:upper} this time $T$ exists. By
+Proposition~\ref{prop:delay} we have $2T>k^3$. Since $n\le2Ak$,
+\begin{equation}\label{eq:all}
+ T\ge \kappa n^3,\qquad \kappa=\frac1{2(2A)^3}.
+\end{equation}
+This proves the lower half of Theorem~\ref{thm:main}.
+
+\leanmap{PairInfluence, PlanCap, GapBand, ReflectGeometry, PlanGeometry, History, Switch, Induction, Padding, CubicTransfer, Solution.}
+
+\section{The Euclidean lower bound}\label{sec:euclidean}
+\begin{proof}[Proof of Corollary~\ref{cor:dim}]
+Take any scalar witness with radius $R>0$ and exact first time $T$.
+For any dimension $D'\ge1$ and requested radius $\rho>0$, fix a
+coordinate unit vector $e$ in $\R^{D'}$ and set
+$L_0(x)=(\rho/R)x e$. For each pair of labels,
+\[
+ \|L_0(x_i)-L_0(x_j)\|_2=(\rho/R)|x_i-x_j| .
+\]
+Thus the two closed confidence tests agree, including at equality.
+The mean of any nonempty list of images is the image of its mean.
+Since each label hears itself, induction gives $y_i(t)=L_0(x_i(t))$
+for the Euclidean process from the images. Injectivity of $L_0$ gives
+equivalence of the two fixed-step tests at each $t$. Hence the first
+time is exactly $T$. Apply \eqref{eq:all}. The same $\kappa$ and
+threshold work for every dimension and radius.
+\end{proof}
+
+Only collinear configurations are needed. Repeated opinions carry
+their full label multiplicities. The conclusion concerns the model
+that permits these configurations. It gives no lower bound under a
+requirement of full affine span or distinct initial opinions.
+
+\leanmap{EuclideanHK, in particular
+\texttt{first\_embed} and \texttt{HK.Euclidean.cubic\_lower}.}

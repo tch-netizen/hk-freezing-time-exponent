@@ -1,0 +1,155 @@
+\section{A uniform cubic upper bound}\label{sec:upper}
+
+Bhattacharyya, Braverman, Chazelle and Nguyen~\cite{BBCN} and
+Mohajer and Touri~\cite{MT} established the cubic upper bound on the
+line. We return to the label notation of \eqref{eq:hk} and use local
+symbols independent of the construction. Our version follows the leftmost
+active opinion over two updates, as in~\cite{BBCN}. We keep track of
+the number of labels tied at this opinion in the intermediate round.
+The constant below is deliberately loose.
+
+\begin{theorem}\label{thm:upper}
+For every $n\ge 1$, every $R>0$ and every initial profile on the line,
+the first freezing time $T$ exists and satisfies $T\le 194n^3$.
+\end{theorem}
+
+\subsection{The leftmost active opinion}
+Write $N_i(x)=\{j:|x_j-x_i|\le R\}$ at a profile $x$.
+Call a label \emph{active} if it has a neighbour with a different
+opinion. An inactive label at $u$ stays at $u$ and remains inactive.
+Indeed, all labels at $u$ average only one another, and every other
+opinion lies strictly below $u-R$ or strictly above $u+R$. On each
+side the labels average only opinions on that side, so the same
+separation holds after the update.
+
+If no label is active, the profile is fixed. Thus at any nonfixed
+profile we may choose a \emph{front} $a$, an active label with least
+opinion among active labels. Put $p=x_a$, $L=N_a(x)$ and $k=|L|$.
+Every opinion in $L$ lies in $[p,p+R]$, since a neighbour strictly to
+the left of $a$ would itself be active. Write $y$ for the next profile.
+In particular, $p\le y_a\le p+R$.
+
+Suppose $x_j\ge p$ and put $B=N_j(x)$. Then
+\begin{equation}\label{eq:upper-comparison}
+  |B|(y_j-y_a)
+  \ \ge\ \sum_{i\in B\setminus L}(x_i-y_a)\ \ge\ 0.
+\end{equation}
+Indeed, within $L$ the condition for membership in $B$ is just
+$x_i\ge x_j-R$, since $x_i\le p+R\le x_j+R$.
+When $B\cap L$ is nonempty its mean is at least the mean $y_a$ of
+$L$, as every omitted opinion is smaller than every retained one.
+Hence the contribution of $B\cap L$ to the sum of $x_i-y_a$ over
+$B$ is nonnegative, also when the intersection is empty.
+Every $i\in B\setminus L$ satisfies $x_i>p+R$, since
+$x_i\ge x_j-R\ge p-R$.
+
+If $b$ is a front at $y$, it was active at $x$, so $x_b\ge p$.
+Applying~\eqref{eq:upper-comparison} at two consecutive times gives,
+for a third profile $z$ with front $c$,
+\begin{equation}\label{eq:upper-order}
+   p\le y_a\le y_b\le z_b\le z_c .
+\end{equation}
+
+\subsection{Progress over two updates}
+\begin{lemma}\label{lem:upper-progress}
+Let $x,y,z$ be three successive profiles with fronts $a,b,c$,
+respectively. If at most $M$ labels have opinion $y_b$ in $y$, then
+\[
+   z_c-x_a\ \ge\ \frac{R}{D},
+   \qquad D=8\bigl(n+M(M+1)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Keep $p,L,k$ as above and put $\Delta=y_a-p$.
+If $n\Delta\ge R/2$, then~\eqref{eq:upper-order} suffices.
+Suppose henceforth that $n\Delta<R/2$.
+
+First we show that every $j$ with $y_j>y_a$ satisfies
+\begin{equation}\label{eq:upper-gap}
+   y_j-y_a\ \ge\ \max\left\{\frac{R}{2n},\frac{R}{4k}\right\}.
+\end{equation}
+Such a $j$ had $x_j\ge p$, since all labels strictly below $p$ were
+inactive and stayed put. With $B=N_j(x)$ we have
+$\ell=|B\setminus L|\ge 1$. Otherwise $j\in B\subseteq L$, and then
+all of $L$ lies within distance $R$ of $x_j$, giving $B=L$ and
+$y_j=y_a$. Each of the $\ell$ terms on the right
+of~\eqref{eq:upper-comparison} exceeds $R-\Delta>R/2$.
+Now use both $|B|\le n$ and $|B|\le k+\ell\le 2k\ell$.
+
+If $y_b>y_a$, equations~\eqref{eq:upper-order}
+and~\eqref{eq:upper-gap} finish the proof. Assume $y_b=y_a$.
+We claim that every $j\in L$ is still a neighbour of $b$ at $y$.
+For such $j$ we have $L\subseteq B=N_j(x)$, and now
+$\ell=|B\setminus L|$ may be zero. Since the nonnegative
+differences $x_i-p$ for $i\in L$ sum to $k\Delta$, we have
+$x_j-p\le k\Delta$. Thus
+\[
+  (k+\ell)(y_j-y_a)
+   =\sum_{i\in B\setminus L}(x_i-y_a)
+   \le \ell(k\Delta+R)\le (k+\ell)R.
+\]
+Here $x_i\le x_j+R$ for $i\in B$ and $\ell\Delta\le n\Delta<R/2$.
+Together with~\eqref{eq:upper-comparison} this proves the claim.
+
+Let $s=|N_b(y)|$ and $m=|\{i:y_i=y_b\}|$. We have $s\ge k$ by the
+claim and $s\ge m+1$ by activity. Since $b$ is a front, each of the
+$s-m$ neighbours outside the tie lies above $y_b$, at distance at
+least $R/(4k)$ by~\eqref{eq:upper-gap}. Averaging gives
+\[
+   z_b-y_b\ \ge\ \frac{s-m}{s}\,\frac{R}{4k}.
+\]
+If $s\ge 2m$ this is at least $R/(8n)$. Otherwise
+$k\le s<2m\le 2M$ and $(s-m)/s\ge 1/(m+1)$, since $s-m\ge 1$.
+In this case the advance is at least $R/(8M(M+1))$.
+Either bound gives the lemma by~\eqref{eq:upper-order}.
+\end{proof}
+
+\subsection{Counting the updates}
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+To obtain a bound independent of the initial diameter, we measure
+travel only in intervals around initial opinions, using
+\[
+   \Phi(u)=\sum_i
+   \min\{4R,\max\{0,u-x_i(0)+2R\}\}.
+\]
+This function is nondecreasing and takes values in $[0,4nR]$.
+Every opinion $u$ attained at any time lies within $R$ of an initial
+opinion. Indeed, if $[u-R,u+R]$ were initially empty, each side
+would average only on its own side, keeping the interval empty forever.
+For a label $i$ with $|u-x_i(0)|\le R$, the entire interval $[u,u+R]$
+lies in $[x_i(0)-2R,x_i(0)+2R]$, where its summand has slope one.
+Consequently, for any attained $u$,
+\[
+     0\le d\le R,\quad v\ge u+d
+     \quad\Longrightarrow\quad \Phi(v)-\Phi(u)\ge d.
+\]
+
+Suppose the profiles at times $0,\ldots,K+1$ are all nonfixed.
+For each such $t$ let $p_t$ be the front opinion and $U_t=\Phi(p_t)$.
+Set $G_t=U_t+U_{t+1}$ for $0\le t\le K$. Use Lemma~\ref{lem:upper-progress}
+with $M=n$ and $D=8(n+n(n+1))$. Since $R/D\le R$, for $0\le t<K$
+we obtain
+\[
+  G_{t+1}-G_t=U_{t+2}-U_t\ge R/D.
+\]
+Summing gives $KR/D\le G_K-G_0\le 8nR$, whence
+$K\le 64n(n+n(n+1))$. This precludes arbitrarily long nonfixed
+prefixes, so there is a first fixed time $T$. If $T\ge 3$, take
+$K=T-2$. Including the immediate case $T\le 2$, we obtain
+\[
+    T\le 64n^3+128n^2+2\le 194n^3.\qedhere
+\]
+\end{proof}
+
+\leanmap{\texttt{Front} and \texttt{Inactivity} give the front and persistence
+properties. \texttt{Spread} proves the comparison, gap and retention
+estimates. \texttt{Drift} supplies the two averaging bounds used in
+\texttt{Progress} for \texttt{HK.two\_round\_progress}.
+\texttt{Space} defines $\Phi$ as \texttt{HK.travel}.
+In \texttt{Counting}, \texttt{HK.count\_light} allows any selection
+of two-update intervals with at most $M$ tied labels at the middle
+front. Taking all intervals gives \texttt{HK.time\_by\_mass} and
+then \texttt{HK.cubic} with $M=n$. Lean first obtains existence of
+$T$ from \texttt{HK.first\_by} in \texttt{Finite}. Here the same
+count on a finite prefix also proves existence directly.}

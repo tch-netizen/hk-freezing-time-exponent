@@ -1,0 +1,369 @@
+\section{A uniform upper bound in Euclidean space}\label{sec:hd}
+
+We prove Theorem~\ref{thm:hd}. The argument on the line followed
+a leftmost moving group. In Euclidean space a group that looks
+isolated in a particular direction may still hear agents off to
+the side. We will test the motion around \emph{every} agent and
+then add the tests together.
+
+There are two ways to detect progress. First, the usual energy
+decreases by at least a sum of squares of displacements. This can
+be small if a large group moves slowly. Our second test measures
+the change in a weighted sum of pairwise distances, with a linear
+as well as a quadratic scale. It can detect slow motion. For this
+test the number of neighbours would be a troublesome weight since
+it jumps at a contact change. Instead a neighbour at distance $r$
+in units of the radius contributes $(1-r^2)_+$, where
+$a_+=\max(a,0)$. For example, a neighbour half a radius away
+contributes $3/4$ and one exactly a radius away contributes zero.
+Both still enter the update with weight one. We will control the
+cost of changing these continuous weights by the same squares that
+occur in the energy estimate.
+
+\subsection{One round and its energy}
+Divide the initial positions by $R$. The listener sets for radius
+one are exactly the original sets, and scaling commutes with taking
+means. This conjugates the whole orbit and preserves the first
+fixed time. Work at radius one and write $x$ and $y$ for consecutive
+profiles. Use $i\sim j$ for an old contact. All contact sums count
+\emph{ordered} pairs, including self-pairs. Let $d_i$ be the number
+of labels heard by $i$, $m_i$ the number at $x_i$, and put
+\[
+ v_i=x_i-y_i,\qquad s_i=\|v_i\|,\qquad V=\sum_i m_i s_i.
+\]
+Then $d_i v_i=\sum_{j\sim i}(x_i-x_j)$ and $s_i\le1$. Labels at
+the same point have identical updates and stay together forever.
+Thus the number $S$ of distinct positions never increases. A round
+in which two previously distinct positions coalesce is called a
+merger. There are at most $n-1$ such rounds.
+
+On a contact abbreviate $r=x_i-x_j$, $r'=y_i-y_j$ and $w=v_i+v_j$.
+Consider the truncated energy of the usual argument
+\cite{BBCN,Martinsson} and the sum of squared contact lengths,
+\[
+ E(x)=\sum_{i,j}\min\{\|x_i-x_j\|^2,1\},\qquad
+ F=E(x)-E(y),\qquad L=\sum_{i\sim j}\|r\|^2.
+\]
+We need the square of the \emph{sum} of the displacements, as in the
+kinetic energy calculation of Chazelle and Wang~\cite{CW}. Here is
+the expansion, including a row term we will use again,
+\begin{equation}\label{eq:hdbal}
+ \|r\|^2-\|r'\|^2
+ =\|w\|^2-2\langle r',w\rangle+4\langle v_i,y_i-x_j\rangle.
+\end{equation}
+Indeed $r=r'+v_i-v_j$ and $y_i-x_j=r'-v_j$.
+Bound $E(y)$ from above by using $\|r'\|^2$ on old contacts and
+one elsewhere. In the sum of \eqref{eq:hdbal} the middle term
+cancels under reversal and the last sums to zero for each $i$ by
+the mean rule. On pairs at the same position $w=2v_i$. In particular
+\begin{equation}\label{eq:hddiss}
+ F\ge\sum_{i\sim j}\|w\|^2\ge\sum_i m_i s_i^2\ge\sum_i s_i^2,
+ \qquad \sum_i d_i s_i^2\le nF.
+\end{equation}
+
+\leanmap{In this section module names denote files in
+\texttt{highdim/lean/} with suffix \texttt{.lean}. The local
+namespace is \texttt{HK.Euclidean.HD}. See HDScale
+(\texttt{scale\_first}), HDBase (\texttt{row\_force},
+\texttt{speed\_le}), HDSites (\texttt{count\_step}), HDBalance
+(\texttt{balance\_pair}) and HDEnergy (\texttt{drop},
+\texttt{dissipation}).}
+
+\subsection{How much motion is needed?}
+We first show that a moving round without a merger satisfies
+\begin{equation}\label{eq:hdcost}
+ 1\le64 V+4096 n F .
+\end{equation}
+For any vectors $u_i$, summing the averaging equation in the two
+orientations gives the identity
+\begin{equation}\label{eq:hdflux}
+ 2\sum_i d_i\langle u_i,v_i\rangle
+ =\sum_{i\sim j}\langle u_i-u_j,r\rangle .
+\end{equation}
+Use the radial field and its associated scalar function
+\[
+ u(a)=\frac{a}{\max\{2,\|a\|\}},\qquad
+ \phi(a)=\langle u(a),a\rangle-\|u(a)\|^2.
+\]
+For $\|h\|\le1$ we have
+$\langle h-u(a),a-2u(a)\rangle\le0$. Indeed the second vector is
+zero for $\|a\|\le2$ and a positive multiple of the unit vector
+$u(a)$ otherwise. Taking $h=u(b)$ and expanding gives
+\[
+ \phi(a)-\phi(b)\ge
+ \langle u(b),a-b\rangle+\|u(a)-u(b)\|^2 .
+\]
+Swapping $a,b$ shows that $\phi$ is $1$-Lipschitz, and adding the
+two inequalities gives
+\begin{equation}\label{eq:hdclip}
+ 2\|u(a)-u(b)\|^2\le\langle u(a)-u(b),a-b\rangle .
+\end{equation}
+Also, replacing $u(b)$ in the inner product by
+$u(a)-(u(a)-u(b))$ and completing a square yields
+\begin{equation}\label{eq:hddrop}
+ \phi(a)-\phi(b)\ge\langle u(a),a-b\rangle-\|a-b\|^2/4.
+\end{equation}
+
+Fix a label $k$. Set $u_i=u(x_i-x_k)$ and call
+$W_k=\sum_i d_i\langle u_i,v_i\rangle$ the work about $k$.
+Every term on the right of \eqref{eq:hdflux} is nonnegative by
+\eqref{eq:hdclip}. Call $i$ exposed if it hears some label at
+distance greater than $1/2$. Suppose there is no merger. If two
+adjacent labels are both unexposed, each hears all neighbours of
+the other by the triangle inequality. Their updates agree, so
+they must already coincide.
+
+For each exposed $i$ heard by $k$, choose one contact $(i,j)$ of
+length greater than $1/2$. Both ends lie within two of $x_k$, so
+its contribution to $2W_k$ is $\|r\|^2/2>1/8$. These ordered
+contacts have different first indices. Hence $k$ hears at most
+$16W_k$ exposed labels, counting itself if exposed. A moving $k$
+has a neighbour at a different position, so at least one of the
+two is exposed. Counting both orientations of all contacts between
+unequal positions gives, with $A$ their ordered count,
+\begin{equation}\label{eq:hdlinks}
+ s_k>0\ \Longrightarrow\ W_k\ge1/16,\qquad A\le32\sum_k W_k .
+\end{equation}
+
+We must compare the degree weights in $W_k$ with the multiplicities
+in $V$. The sum with $d_i$ replaced by $m_i$ is at most $V$. The
+difference is a sum over the $A$ unequal contacts. Pair their
+orientations by writing
+\[
+ 2(\langle u_i,v_i\rangle+\langle u_j,v_j\rangle)
+ =\langle u_i+u_j,w\rangle+\langle u_i-u_j,v_i-v_j\rangle .
+\]
+For $\lambda>0$ the first term times $\lambda$ is at most
+$1+\lambda^2\|w\|^2$. For the second use
+$\langle a,b\rangle\le\|a\|^2+\|b\|^2/4$ and \eqref{eq:hdclip}
+to bound it by $(\langle u_i-u_j,r\rangle+s_i^2+s_j^2)/2$.
+Sum over the ordered unequal contacts and apply
+\eqref{eq:hddiss} and \eqref{eq:hdflux}. We get
+\[
+ 4\lambda(W_k-V)\le A+\lambda W_k+(\lambda^2+\lambda n)F.
+\]
+In particular $\lambda W_k\le2\lambda V+A+(\lambda^2+\lambda n)F$.
+Set $\lambda=64n$ and sum over $k$. By \eqref{eq:hdlinks},
+$2nA\le128n^2 V+nA+4160n^3 F$. Substitute the resulting bound
+on $A$ back at a moving $k$ to get
+$4n\le256nV+8320n^2 F$. This implies \eqref{eq:hdcost}.
+
+\leanmap{HDTilt (\texttt{action\_eq}), HDRadial (\texttt{flux}),
+HDClip (\texttt{huber\_lower},
+\texttt{clip\_cocoercive}, \texttt{huber\_drop}), HDLocal
+(\texttt{equal\_of\_short}, \texttt{local\_contrib}), HDNearby
+(\texttt{moving\_work}, \texttt{links\_work}), HDSigned
+(\texttt{signed\_work}) and HDWorkCost
+(\texttt{links\_bound}, \texttt{cost\_lower}).}
+
+\subsection{A bounded set of coordinates}
+The second test will compare all pairs, even agents in groups that
+start arbitrarily far apart. We can translate permanently separated
+groups independently for this calculation.
+
+Project onto any unit vector. If initially the strip $(a,a+1]$ is
+empty in this projection, a label at or below $a$ cannot hear one
+strictly above $a+1$. Averaging keeps every label on its own side,
+so the separation persists. Above a given initial projected
+coordinate $b$, one of the $n$ disjoint strips
+$(b+j,b+j+1]$, $0\le j<n$, is empty since there are only $n-1$
+other labels. The projected coordinate of this label can therefore
+never exceed $b+n$. Apply this argument in the direction of its
+displacement to see that every label stays within $n$ of its
+starting point.
+
+Put two labels in the same class if they start on the same side
+of every such empty strip in every direction. Two members start
+within $n$ of one another, by projecting from one towards the
+other and using the same strips. Choose one initial point per class
+and denote it by $b_i$ for all members $i$. At every time we have
+\[
+ p_i=x_i-b_i,\qquad \|p_i\|\le2n,\qquad
+ i\sim j\ \Longrightarrow\ b_i=b_j .
+\]
+Write $p'_i=y_i-b_i$. On each old contact both
+$p_i-p_j=r$ and $p'_i-p'_j=r'$ hold, even if the contact breaks.
+All listener sets continue to use the original positions.
+
+\leanmap{HDSpan (\texttt{empty\_strip}, \texttt{gap\_orbit},
+\texttt{displacement}) and HDFrame (\texttt{frame\_exists},
+\texttt{point\_edge}, \texttt{point\_edge\_next}).}
+
+\subsection{Continuous weights and the test at one centre}
+Define the overlap weights and their total by
+\[
+ \mu_i=\sum_j(1-\|x_i-x_j\|^2)_+,\qquad
+ M=\sum_i\mu_i=n^2-E(x).
+\]
+Thus $m_i\le\mu_i\le n$ and $n\le M\le n^2$. A prime denotes
+the updated value, so $M'=M+F$. Individual weights need not
+increase. To control their changes, take any nonnegative numbers
+$h_i$. For old contacts bound the new contribution from below by
+$1-\|r'\|^2$ and for old noncontacts by zero. Multiply by $h_i$
+and sum \eqref{eq:hdbal}. The last term still cancels in each
+row. Reversing orientations in the middle term gives
+\begin{equation}\label{eq:hdexchange}
+ \sum_i(\mu'_i-\mu_i)h_i\ge
+ \sum_{i\sim j}\bigl(h_i\|w\|^2-(h_i-h_j)\langle r',w\rangle\bigr).
+\end{equation}
+The occurrence of $w$ here allows the energy loss to control the
+change of weights, even at the instant a new contact forms.
+
+For $\|z\|\le2n$ let
+\[
+ \begin{aligned}
+ K(p,z)&=32n^2-n\phi(p-z)-\|p-z\|^2, &
+ Q_x(z)&=\sum_i\mu_i K(p_i,z),\\
+ g_i&=n u(p_i-z)+2(p_i-z), &
+ A_z&=\sum_i d_i\langle g_i,v_i\rangle .
+ \end{aligned}
+\]
+The kernel $K$ is symmetric. On the ball of radius $2n$,
+$\|p-z\|\le4n$ and $0\le\phi(p-z)\le\|p-z\|$, so
+$0\le K\le32n^2$. The difference of the two squared norms
+costs at most $8n$ times the change in one argument. Thus $K$ is
+$9n$-Lipschitz in each argument there, and $\|g_i\|\le9n$.
+
+On an old contact write $c_{ij}=\langle g_i-g_j,r\rangle$. Then
+\begin{equation}\label{eq:hdslope}
+ c_{ij}\ge2\|r\|^2,\qquad \|g_i-g_j\|^2\le4n c_{ij}.
+\end{equation}
+In fact, writing $a=u(p_i-z)-u(p_j-z)$, we have
+$g_i-g_j=na+2r$ and $2\|a\|^2\le\langle a,r\rangle$ by
+\eqref{eq:hdclip}. The square is at most
+$2n^2\|a\|^2+8\|r\|^2$, which gives the claim.
+By \eqref{eq:hdflux}, $2A_z=\sum_{i\sim j} c_{ij}$, so $A_z\ge L$.
+If $k$ moves and there is no merger, the long contact used in
+\eqref{eq:hdlinks} has both ends in the same class as $k$. At
+$z=p_k$ their common translation cancels. The radial part of this
+one term in $2A_{p_k}$ is at least $n/8$. Hence
+\begin{equation}\label{eq:hdcenter}
+ A_{p_k}\ge n/16 \quad\text{if $s_k>0$ and there is no merger.}
+\end{equation}
+
+\leanmap{HDOverlap (\texttt{overlap\_defect}), HDSize
+(\texttt{volume\_step}), HDBalance (\texttt{contact\_balance}),
+HDKernel (\texttt{kernel\_lip}, \texttt{kernel\_move}) and
+HDTilt (\texttt{slope\_pair}, \texttt{strain\_action},
+\texttt{center\_action}).}
+
+\subsection{Moving the positions and then the weights}
+We claim that for every such centre, including in merger rounds,
+\begin{equation}\label{eq:hdtest}
+ Q_y(z)-Q_x(z)+6086n^2F\ge A_z/2 .
+\end{equation}
+First hold the weights fixed. By \eqref{eq:hddrop} and
+$p'_i=p_i-v_i$,
+\[
+ K(p'_i,z)-K(p_i,z)\ge
+ \langle g_i,v_i\rangle-(n/4+1)s_i^2
+ \ge\langle g_i,v_i\rangle-2n s_i^2 .
+\]
+To replace $d_i$ in $A_z$ by $\mu_i$, the amount to subtract is
+\[
+ D=\sum_i(d_i-\mu_i)\langle g_i,v_i\rangle
+   =\frac12\sum_{i\sim j}\|r\|^2
+       \bigl(\langle g_j,w\rangle+\langle g_i-g_j,v_i\rangle\bigr).
+\]
+Indeed $d_i-\mu_i=\sum_{j\sim i}\|r\|^2$, so this follows by
+pairing the two orientations. Completing squares and using
+\eqref{eq:hdslope} gives
+\[
+ \langle g_j,w\rangle\le1/8+162n^2\|w\|^2,\qquad
+ \langle g_i-g_j,v_i\rangle\le c_{ij}/4+4n s_i^2 .
+\]
+Keep $\|r\|^2$ on the constant term and bound it by one on the
+others. Using \eqref{eq:hddiss} gives
+$D\le L/16+81n^2F+A_z/4+2n^2F$.
+Since $\mu_i\le n$, the motion therefore contributes
+\begin{equation}\label{eq:hdmotion}
+ \sum_i\mu_i\bigl(K(p'_i,z)-K(p_i,z)\bigr)
+ \ge 3A_z/4-L/16-85n^2 F.
+\end{equation}
+
+Now take $h_i=K(p'_i,z)$ in \eqref{eq:hdexchange}. On an old
+contact, $\|r'\|\le3$ and
+$\|r'\|^2\le2\|r\|^2+4(s_i^2+s_j^2)$. Consequently
+\[
+ \begin{aligned}
+ |(h_i-h_j)\langle r',w\rangle|
+ &\le9n\|r'\|^2\|w\|\\
+ &\le\|r'\|^2/32+8(9n)^2\|r'\|^2\|w\|^2\\
+ &\le\|r\|^2/16+(s_i^2+s_j^2)/8+6000n^2\|w\|^2 .
+ \end{aligned}
+\]
+After summing, \eqref{eq:hddiss} bounds the error by
+$L/16+6001n^2F$. The first term on the right of
+\eqref{eq:hdexchange} is nonnegative. Add the resulting estimate
+to \eqref{eq:hdmotion} and use $L\le A_z$ to obtain
+\eqref{eq:hdtest}.
+
+\leanmap{HDDefect (\texttt{discount\_edge},
+\texttt{overlap\_action}), HDTransport (\texttt{exchange\_pair},
+\texttt{transport}) and HDTest (\texttt{test\_motion},
+\texttt{test\_contact}, \texttt{test\_step}).}
+
+\subsection{Pairing the tests and counting the rounds}
+For two states of the orbit define
+\[
+ B(x,y)=\sum_k\mu'_k Q_x(p'_k),\qquad
+ P=B(x,x),\qquad H=\sum_k\mu_k A_{p_k}.
+\]
+Here the primed quantities in $B$ always belong to its second
+argument. The symmetry of $K$ gives $B(x,y)=B(y,x)$.
+Apply \eqref{eq:hdtest} at $p_k$ with weight $\mu_k$ and sum to
+bound $B(y,x)-P$ below by $H/2-6086n^2 MF$.
+Apply it again at $p'_k$ with weight $\mu'_k$. Since every
+$A_z\ge0$, we have $P'-B(x,y)\ge-6086n^2 M'F$.
+Add and use $(M+M')F=(M')^2-M^2$ to get
+\begin{equation}\label{eq:hdpair}
+ H/2\le P'-P+6086 n^2\bigl((M')^2-M^2\bigr).
+\end{equation}
+
+Fix a real parameter $q\ge n$. On a round without a merger,
+$q s_k\le1/16+4q^2s_k^2$ and \eqref{eq:hdcenter} yield
+$nq s_k\le A_{p_k}+4nq^2s_k^2$ for moving labels. This also
+holds for stationary labels by nonnegativity. Multiply by $m_k$,
+sum, and use $m_k\le\mu_k$ and \eqref{eq:hddiss}. We obtain
+$nqV\le H+4nq^2F$. If the round moves, \eqref{eq:hdcost} gives
+\[
+ \frac{nq}{128}\le \frac{nqV}{2}+32n^2q F
+ \le H/2+34nq^2 F .
+\]
+It follows from \eqref{eq:hdpair} that the potential
+\[
+ P+6086n^2M^2+34nq^2 M-\frac{nq}{128}S
+\]
+increases by at least $nq/128$ on every moving round. Indeed, in
+a merger the last term alone supplies the increase. The sum of
+the first three is nondecreasing by \eqref{eq:hdpair} and $F\ge0$.
+
+For any prefix of $t$ moving rounds, telescope this increase.
+Using $0\le P\le32n^2M^2$ and $S_0\le n$ gives
+\[
+ (t-n)q\le783104 n M_t^2+4352 q^2(M_t-M_0).
+\]
+This holds for every fixed $q\ge n$, so we may choose
+$q=13\sqrt{nM_t}$ after fixing the prefix, since $M_t\ge n$.
+Use $M_t-M_0\le M_t$ and
+$(783104+4352\cdot169)/13<116815$ to get
+\[
+ t\le n+116815\,M_t\sqrt{nM_t}\le116816\,n^{7/2},
+\]
+where $M_t\le n^2$. This precludes an infinite sequence of moving
+rounds. Take $t$ to be the first fixed time $T$. At a fixed
+profile \eqref{eq:hdflux} with $u_i=x_i$ gives $L=0$. Hence each
+contact is between coincident labels, so $\mu_i=m_i$ and
+$M_T=\sum_\ell a_\ell^2$. Rescaling preserves these multiplicities
+as well as $T$. This proves Theorem~\ref{thm:hd}.
+
+\leanmap{HDDouble (\texttt{paired\_swap}), HDRate
+(\texttt{pressure\_speed}), HDFlexible (\texttt{exact\_pair\_step},
+\texttt{flexible\_rate}, \texttt{earned\_step}), HDBudgetSize
+(\texttt{budget\_size}), HDScale (\texttt{attain\_first}),
+HDSize (\texttt{fixed\_blocks}), HDConcentration
+(\texttt{terminal\_volume}) and HDResult (\texttt{tuned\_bound},
+\texttt{seven\_halves\_prefix}, then \texttt{seven\_halves} and
+\texttt{terminal\_bound} in \texttt{HK.Euclidean}).
+Lean uses a radial field for the
+equivalent last observation about fixed profiles.}

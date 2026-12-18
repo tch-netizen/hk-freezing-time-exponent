@@ -1,0 +1,132 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{Survey}
+Carmela Bernardo, Claudio Altafini, Anton Proskurnikov, and Francesco Vasca,
+  \emph{Bounded confidence opinion dynamics: {A} survey}, Automatica
+  \textbf{159} (2024), 111302,
+  \href{https://doi.org/10.1016/j.automatica.2023.111302}{doi:10.1016/j.automatica.2023.111302}.
+
+\bibitem{BBCN}
+Arnab Bhattacharyya, Mark Braverman, Bernard Chazelle, and Huy~L. Nguyen,
+  \emph{On the convergence of the {Hegselmann--Krause} system}, Proceedings of
+  the 4th Conference on Innovations in Theoretical Computer Science (ITCS),
+  ACM, 2013,
+  \href{https://doi.org/10.1145/2422436.2422446}{doi:10.1145/2422436.2422446},
+  \href{https://arxiv.org/abs/1211.1909v1}{arXiv:1211.1909}, pp.~61--66.
+
+\bibitem{Chazelle}
+Bernard Chazelle, \emph{The total {$s$}-energy of a multiagent system}, SIAM
+  Journal on Control and Optimization \textbf{49} (2011), no.~4, 1680--1706,
+  \href{https://doi.org/10.1137/100791671}{doi:10.1137/100791671}.
+
+\bibitem{CW}
+Bernard Chazelle and Chu Wang, \emph{Inertial {Hegselmann--Krause} systems},
+  IEEE Transactions on Automatic Control \textbf{62} (2017), no.~8, 3905--3913,
+  \href{https://doi.org/10.1109/TAC.2016.2644266}{doi:10.1109/TAC.2016.2644266},
+  \href{https://arxiv.org/abs/1502.03332v3}{arXiv:1502.03332}.
+
+\bibitem{HetBC}
+S.~Rasoul Etesami and Behrouz Touri, \emph{Heterogeneous {Hegselmann--Krause}
+  dynamics need not converge},
+  \href{https://arxiv.org/abs/2610.20783v1}{arXiv:2610.20783v1}, 2026.
+
+\bibitem{EB}
+Seyed~Rasoul Etesami and Tamer Ba{\c{s}}ar, \emph{Game-theoretic analysis of
+  the {Hegselmann--Krause} model for opinion dynamics in finite dimensions},
+  IEEE Transactions on Automatic Control \textbf{60} (2015), no.~7, 1886--1897,
+  \href{https://doi.org/10.1109/TAC.2015.2394954}{doi:10.1109/TAC.2015.2394954},
+  \href{https://arxiv.org/abs/1412.6546v1}{arXiv:1412.6546}.
+
+\bibitem{HetBI}
+Peter Hegarty, Damiano Ognissanti, and Edvin Wedin, \emph{Non-convergence in
+  heterogeneous {Hegselmann--Krause} dynamics: {The} bounded influence model},
+  \href{https://arxiv.org/abs/2610.37246v1}{arXiv:2610.37246v1}, 2026.
+
+\bibitem{HetGraph}
+\bysame, \emph{Non-freezing of the proximity digraph and non-pseudostable
+  convergence in heterogeneous {Hegselmann--Krause} models: {Counterexamples}
+  to conjectures and results of {Mirtabatabaei} and {Bullo}},
+  \href{https://arxiv.org/abs/2610.03229v2}{arXiv:2610.03229v2}, 2026.
+
+\bibitem{HW}
+Peter Hegarty and Edvin Wedin, \emph{The {Hegselmann--Krause} dynamics for
+  equally spaced agents}, Journal of Difference Equations and Applications
+  \textbf{22} (2016), no.~11, 1621--1645,
+  \href{https://doi.org/10.1080/10236198.2016.1234611}{doi:10.1080/10236198.2016.1234611}.
+
+\bibitem{HK}
+Rainer Hegselmann and Ulrich Krause, \emph{Opinion dynamics and bounded
+  confidence: models, analysis and simulation}, Journal of Artificial Societies
+  and Social Simulation \textbf{5} (2002), no.~3,
+  \href{https://www.jasss.org/5/3/2.html}{Article~2}.
+
+\bibitem{Ordinal}
+Martin Hoefer, Tim Koglin, Jakob Lindner, and Jannis Schramek, \emph{Ordinal
+  {Hegselmann--Krause} systems},
+  \href{https://arxiv.org/abs/2611.24449v1}{arXiv:2611.24449v1}, 2026.
+
+\bibitem{KurzControl}
+Sascha Kurz, \emph{Optimal control of the freezing time in the
+  {Hegselmann--Krause} dynamics}, Journal of Difference Equations and
+  Applications \textbf{21} (2015), no.~8, 633--648,
+  \href{https://doi.org/10.1080/10236198.2015.1045890}{doi:10.1080/10236198.2015.1045890},
+  \href{https://arxiv.org/abs/1411.4814v2}{arXiv:1411.4814v2}.
+
+\bibitem{Kurz}
+\bysame, \emph{Equivalent bounded confidence processes},
+  \href{https://arxiv.org/abs/2512.18016v2}{arXiv:2512.18016v2}, 2026, First
+  posted in 2025.
+
+\bibitem{MCBF}
+Sonia Mart{\'i}nez, Francesco Bullo, Jorge Cort{\'e}s, and Emilio Frazzoli,
+  \emph{On synchronous robotic networks---{Part II}: Time complexity of
+  rendezvous and deployment algorithms}, IEEE Transactions on Automatic Control
+  \textbf{52} (2007), no.~12, 2214--2226,
+  \href{https://doi.org/10.1109/TAC.2007.908304}{doi:10.1109/TAC.2007.908304}.
+
+\bibitem{Martinsson}
+Anders Martinsson, \emph{An improved energy argument for the
+  {Hegselmann--Krause} model}, Journal of Difference Equations and Applications
+  \textbf{22} (2016), no.~4, 513--518,
+  \href{https://doi.org/10.1080/10236198.2015.1115486}{doi:10.1080/10236198.2015.1115486},
+  \href{https://arxiv.org/abs/1501.02183v1}{arXiv:1501.02183}.
+
+\bibitem{MT}
+Soheil Mohajer and Behrouz Touri, \emph{On convergence rate of scalar
+  {Hegselmann--Krause} dynamics}, 2013 American Control Conference (ACC), IEEE,
+  2013,
+  \href{https://doi.org/10.1109/ACC.2013.6579838}{doi:10.1109/ACC.2013.6579838},
+  \href{https://arxiv.org/abs/1211.4189v1}{arXiv:1211.4189}, pp.~206--210.
+
+\bibitem{HetCycles}
+Anton~V. Proskurnikov and Iryna Zabarianska, \emph{Cycles of arbitrary period
+  in multidimensional heterogeneous {Hegselmann--Krause} dynamics},
+  \href{https://arxiv.org/abs/2611.21656v1}{arXiv:2611.21656v1}, 2026.
+
+\bibitem{TN}
+B.~Touri and A.~Nedi{\'c}, \emph{Discrete-time opinion dynamics}, Conference
+  Record of the 45th Asilomar Conference on Signals, Systems and Computers,
+  IEEE, 2011,
+  \href{https://doi.org/10.1109/ACSSC.2011.6190199}{doi:10.1109/ACSSC.2011.6190199},
+  pp.~1172--1176.
+
+\bibitem{WH}
+Edvin Wedin and Peter Hegarty, \emph{A quadratic lower bound for the
+  convergence rate in the one-dimensional {Hegselmann--Krause} bounded
+  confidence dynamics}, Discrete \& Computational Geometry \textbf{53} (2015),
+  no.~2, 478--486,
+  \href{https://doi.org/10.1007/s00454-014-9657-7}{doi:10.1007/s00454-014-9657-7}.
+
+\bibitem{YG}
+Qilin Ye and Ashish Goel, \emph{A {Hegselmann--Krause} chain with cubic
+  freezing time},
+  \href{https://arxiv.org/abs/2612.23998v1}{arXiv:2612.23998v1}, 2026.
+
+\end{thebibliography}

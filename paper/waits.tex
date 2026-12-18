@@ -1,0 +1,190 @@
+\section{Time between successive switches}\label{sec:wait}
+Call a step a candidate for a switch if the new span of the first
+open triple is at most one. We work conditionally on a segment of
+updates at a single rank. We include the last tentative result in the
+segment, without assuming its graph. Define
+\[
+ h=q^{100}k,\qquad t_0=q^{170}k^2 .
+\]
+
+\begin{lemma}\label{lem:wait}
+Suppose a switch has just produced rank $r$ with $1\le r<k$.
+Assume \eqref{eq:strict} for the previous rank on the tentative
+switching step, \eqref{eq:span} after the addition, and the floor
+\eqref{eq:floor} throughout the segment at rank $r$. If the next
+candidate occurs $t$ updates later, then $t>t_0$.
+\end{lemma}
+
+\begin{proof}
+Use time zero locally for the state just after the switch. Let $i=f_r$
+and $a=i-3=f_{r-1}+1$. The pressure at $a$ is at least $q+1/2$
+and all pressures from $a$ through $N$ exceed $q$. This includes the
+strict tail for the new rank, which propagates by Section~\ref{sec:order}
+up to and including the next tentative step. At $t=1,2$ the
+pressure at $i$ still exceeds $q$, since row $i$ and the two adjacent
+rows are ordinary and all their sources at time zero exceed $q$.
+We now give a lower estimate at $i$ valid for $3\le t\le t_0$.
+
+\smallskip
+\noindent\emph{A window through the centre.}
+Use the full reflected chain. Its gap equation away from the two ends
+is the same $I-KL$, with conductance $1/M_H$ between gaps $H-1$
+and $H$. Their equal pressures give zero velocity at $H$, so this
+agrees with the half equation. Write $P_{\rm full}$ for this full
+matrix before the two end loads. Take the interval of gap indices
+\[
+ I_0=\{H-u,\ldots,H+u-1\},\qquad u=h+4k+4 .
+\]
+Its ends are in the repetitions of $(d,1)$ and their reflection,
+since $p\gg h$ (indeed $p=q^{20}h$). All switched blocks lie wholly
+inside it. It has at most $3h$ entries, and every exterior gap is at
+least $h$ indices away from $i$. Let $Q$ be the principal submatrix
+of $P_{\rm full}$ on $I_0$ and $K_0$ the corresponding stiffness.
+There is no cut block, so
+\begin{equation}\label{eq:window}
+ Q=I-K_0 L_{I_0,I_0},\qquad QK_0=K_0Q^T,\qquad K_0\succeq qI .
+\end{equation}
+The last inequality is in the sense of quadratic forms. It follows
+from $a_j\ge q$ in this window and the block eigenvalues $c,c+2$.
+The entries of $Q$ are nonnegative and its row sums at most one.
+Subtract the constant $q-B/m$ from the full pressures and restrict
+to $I_0$, obtaining $Y$. No end load acts there and values outside
+are nonnegative after the subtraction. Therefore
+\begin{equation}\label{eq:dom}
+ Y(t)\ge Q^tY(0),\qquad Y_a(0)\ge1/2 .
+\end{equation}
+Here and below the pressure at the final time may be tentative.
+
+\smallskip
+\noindent\emph{How much of a row stays inside?}
+Choose a coordinate $z$ with $z_i=0$ and $z_j-z_{j-1}=M_j$
+on the full chain of gaps. At each interior index $Lz=0$ because
+the two weighted differences cancel. Hence $P_{\rm full}z=z$ in
+our window. From \eqref{eq:rates}, a row there moves at most two
+indices, hence at most $16q^2$ in $z$. Put
+$b_j'=1-z_j^2/h^2$ and $\eta=(16q^2)^2/h^2$. Outside $I_0$ we
+have $b'_j\le0$ since all increments are at least one. For $j\in I_0$,
+expansion of the square and harmonicity give
+\[
+ (P_{\rm full}b')_j
+ =b'_j-h^{-2}\sum_\ell (P_{\rm full})_{j\ell}(z_\ell-z_j)^2
+ \ge b'_j-\eta .
+\]
+Dropping the exterior terms only increases the left side. Iterating
+$Qb'\ge b'-\eta\mathbf1$ on the window using $Q\mathbf1\le\mathbf1$
+gives
+\[
+ (Q^s\mathbf1)_i\ge(Q^sb')_i\ge1-s\eta\ge1/2
+ \quad(0\le s\le t_0),
+\]
+because $t_0\eta=256q^{-26}<1/2$.
+
+\smallskip
+\noindent\emph{Return and transport to the preceding pair.}
+The unswitched column at $i$ has $K_0e_i=2q e_i$. From
+\eqref{eq:window} we obtain
+\[
+ 2q(Q^{2s})_{ii}
+ =(Q^s K_0 (Q^s)^T)_{ii}
+ \ge q\sum_{j\in I_0}(Q^s_{ij})^2\ge \frac{q}{4|I_0|},
+\]
+where the last step is Cauchy--Schwarz. Write $t=2s+\nu$ with
+$\nu=3$ or $4$. The path $i,i-1,i-2,a$, with an initial stay at
+$i$ if $\nu=4$, has each coefficient at least $1/(8q)$ by
+\eqref{eq:rates}. Thus $Q^\nu_{ia}\ge(8q)^{-4}$. Equation~\eqref{eq:dom}
+and the term returning to $i$ after $2s$ steps give
+\[
+ F_i(t)\ge q-B/m+\frac{1}{16|I_0|(8q)^4}>q .
+\]
+For the strict inequality use $|I_0|\le3h$ and
+$48h(8q)^4B<m$ from \eqref{eq:par}.
+Since the right gap of the next pair also has tentative pressure
+strictly above $q$ by Section~\ref{sec:order}, its span exceeds one
+through time $t_0$.
+\end{proof}
+
+\leanmap{PlanWindow, Harmonic, Survival, CompareWindow, PulseKernel, StagePulse, WindowWait.}
+
+\section{Why successive switches do not accumulate excess}\label{sec:reset}
+At a candidate step \eqref{eq:prefix} says that the positive excess
+is confined to the fixed suffix $S=\{f_0,\ldots,N\}$. Its size is
+$4k+1$. The time estimate now has a second use. By the end of this
+long interval very little of the initial excess can be in $S$, even
+if all of it started there.
+
+\begin{lemma}\label{lem:reset}
+If the excess at the beginning of a rank is at most $2/q$, then at
+a candidate step of that rank
+\begin{equation}\label{eq:small}
+ E(\widetilde F)\le 1/(50q),\qquad \max_i\widetilde F_i\le q+3/50 .
+\end{equation}
+For positive rank assume the hypotheses of Lemma~\ref{lem:wait}
+and clipped order. At rank zero start from \eqref{eq:initial}.
+After an addition the new excess is at most $2/q$.
+\end{lemma}
+
+\begin{proof}
+Throughout the segment, Section~\ref{sec:order} and
+Lemma~\ref{lem:floor} propagate the strict tail and positive endpoint
+speed from the initial conditions or the last switch.
+At rank zero the initial excess is at most $H/(qm^2)<1/(50q)$,
+and the maximum at most $q+1/m^2$. Both are nonincreasing on
+ordinary steps, including the tentative step, by
+\eqref{eq:operator} and \eqref{eq:excess} with $v_0>0$.
+
+For positive rank, use the same fixed half matrix $P$ throughout
+the interval of length $t>t_0$. In the inner product with weights $W$
+its adjoint has entries $P^*_{ij}=W_jP_{ji}/W_i$.
+It is stochastic and preserves the weighted sum by \eqref{eq:balance}.
+Set
+\[
+ \psi_s=(P^*)^s\mathbf1_S,\qquad
+ \mu=\sum_{j=0}^N W_j\psi_s(j)=\sum_{j\in S}W_j\le6k/q .
+\]
+Then $0\le\psi_s\le1$. Write $u$ for the positive part of $F-q\mathbf1$
+at the beginning of the rank. By support at the candidate and
+\eqref{eq:excess},
+\begin{equation}\label{eq:dual}
+ E(\widetilde F)
+ \le \langle\mathbf1_S,P^tu\rangle_W
+ =\langle\psi_t,u\rangle_W
+ \le \|\psi_t\|_\infty\,2/q .
+\end{equation}
+We show that $\|\psi_t\|_\infty\le1/100$.
+
+For a probability row $(p_i)$ the variance of the values $z_i$
+is $\sum_{i<j}p_i p_j(z_i-z_j)^2$, by expansion. Apply this identity
+in each row of $P^*$ and sum with weights $W$. Stationarity yields
+\begin{equation}\label{eq:diss}
+ \|\psi_s\|_W^2-\|\psi_{s+1}\|_W^2
+ \ge\gamma\sum_{j=1}^{N-1}(\psi_s(j+1)-\psi_s(j))^2,
+ \qquad \gamma=\frac1{72q^3}.
+\end{equation}
+Indeed the pair of columns $j,j+1$ in row $j$ has coefficient
+$W_jP^*_{jj}P^*_{j,j+1}=W_{j+1}P_{jj}P_{j+1,j}\ge\gamma$
+by \eqref{eq:weights} and \eqref{eq:rates}. We leave out index zero.
+
+Since $\|\psi_0\|_W^2=\mu$, summing over $0\le s<t_0$ gives one
+such $s$ with squared difference sum at most $\mu/(\gamma t_0)$.
+On $1,\ldots,N$, the minimum is at most $3q\mu/N$ and by telescoping
+and Cauchy--Schwarz the oscillation is at most
+$\sqrt{N\mu/(\gamma t_0)}$. Using $p\le N\le3p$ gives
+\[
+ \frac{3q\mu}{N}\le18q^{-120}<\frac1{400},\qquad
+ \frac{N\mu}{\gamma t_0}\le1296q^{-48}<\frac1{400^2}.
+\]
+Thus all entries except possibly zero are at most $1/200$. The only
+nonzero entries in column zero of $P^*$ are
+\[
+ P^*_{00}=\frac{q+1}{m+q+1},\qquad P^*_{10}=\frac{q}{m+q+1}.
+\]
+Both are less than $1/200$. Since $\psi_s(0)\le1$, one more step
+puts every entry at most $1/100$. Stochasticity preserves this bound
+through time $t$. This proves the first inequality in \eqref{eq:small}
+by \eqref{eq:dual}. On $S$ each weight is at least $1/(3q)$,
+which gives the second inequality. Outside $S$ use \eqref{eq:prefix}.
+Finally the cost of adding the edge is less than $1/q$, as observed
+after \eqref{eq:excess}.
+\end{proof}
+
+\leanmap{Jensen, Mixing, Endpoint, Tail, StageTail, Intervals, PlanActivation, PlanReset.}

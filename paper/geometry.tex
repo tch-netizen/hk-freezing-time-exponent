@@ -1,0 +1,208 @@
+\section{Which contact can occur next?}\label{sec:order}
+We need more than a bound on the maximum pressure. A negative deviation
+from $q$ at one gap must force negative deviations at every earlier gap.
+The corresponding assertion for the entire pressure profile would be
+too strong after adding an edge.
+
+\begin{lemma}\label{lem:clip}
+If $\min(F_i-q,0)$ is nondecreasing in $i$ and $F_0\ge0$, the same
+order holds for $\widetilde F$.
+\end{lemma}
+\begin{proof}
+Let $A,B'$ be consecutive rows of $P$ in that order and write
+$A[j],B'[j]$ for their sums through column $j$. We first show that
+\begin{equation}\label{eq:ratio}
+ A[j]/B'[j]\quad\text{is nonincreasing on the cutoffs with }B'[j]>0.
+\end{equation}
+The last ratio is one. For consecutive ordinary rows $i,i+1$, the
+ratios up to the final ones are
+$(1-\beta_i)/\alpha_{i+1}$ and $1/(1-\beta_{i+1})$.
+The former is $(D_{i+1}-w_i)/w_{i+2}$ and is at least
+$(w_{i+1}+w_{i+2})/w_{i+2}$. The latter is at most this value since
+$D_{i+2}\ge w_{i+1}+w_{i+2}$, also when $\beta_{i+1}=0$.
+
+For a switched pair $f,g$ the remaining possibilities are as follows.
+The entries in a row of the table begin at the first positive
+denominator and omit trailing ones.
+\[
+\begin{array}{c|ccc}
+ \text{row indices}&\multicolumn{3}{c}{\text{successive ratios}}\\ \hline
+ f-1,f & (c+2)/(c+1)&(c+2)/(c+1)&D/(D-1)\\
+ f,g & c+1 & c+1 &(D-1)/(d+1)\\
+ g,g+1 &(d+1)/d &(d+2)/(d+1)&
+\end{array}
+\]
+Indeed, in addition to \eqref{eq:block}, the right coefficient of
+row $f-1$ and the left coefficient of row $g+1$ are both $d/D$,
+and the right coefficient of row $g+1$ is $1/(d+2)$.
+The listed ratios decrease weakly to one. Two ordinary gaps separate
+successive designated pairs, so these cases exhaust the rows.
+
+Put $u=F-q\mathbf1$. If $B'u\ge0$ there is nothing to prove.
+Otherwise the negative entries of $u$ form a nonempty prefix ending
+at $h$ and $B'[h]>0$. Take $\lambda=A[h]/B'[h]\ge1$. Every prefix
+sum of $A-\lambda B'$ through $h$ is nonnegative, including where
+$B'[j]=0$. The vector $\min(u,0)$ is a nonnegative combination of
+negatives of prefix indicators ending at or before $h$, by successive
+differences. Its product with this row is nonpositive. For $j>h$,
+\eqref{eq:ratio} gives
+$A_j\le (A[j-1]/B'[j-1]) B'_j\le\lambda B'_j$.
+This also makes the contribution of the nonnegative tail nonpositive.
+Thus $Au\le\lambda B'u\le B'u$. The load in
+\eqref{eq:operator} can only lower the first entry.
+\end{proof}
+
+At rank $r<k$ put $f=f_r$, $g=f+1$. Maintain the strict condition
+\begin{equation}\label{eq:strict}
+ F_j>q\quad(g\le j\le N).
+\end{equation}
+It holds initially. As the pair is still open, $F_f+F_g>2q$.
+With $\alpha=1/(c+2)$ and $\beta=c/(c+d+1)$ its ordinary right row gives
+\[
+ \widetilde F_g-q
+ =\alpha(F_f+F_g-2q)+(1-2\alpha-\beta)(F_g-q)+\beta(F_{g+1}-q)>0 .
+\]
+Here $1-2\alpha-\beta>0$, since $d>1$.
+Rows farther right use only indices at least $g$. Thus
+\eqref{eq:strict} holds tentatively too. A later triple cannot have
+span at most one. If the present one does, then
+$\widetilde F_f+\widetilde F_g\le2q$ and $\widetilde F_f<q$.
+Lemma~\ref{lem:clip} gives
+\begin{equation}\label{eq:prefix}
+ \widetilde F_j<q\quad(0\le j\le f).
+\end{equation}
+At that event we will see that adding the span lifts both entries
+above $q$. Hence the clipped order is restored and the strict condition
+holds for the next pair.
+
+\leanmap{Cumulative, Clipped, LoadedClip, PlanClip, RightRow, StrictTail.}
+
+\section{Protecting the end of the line}\label{sec:ends}
+\subsection{A lower comparison}
+The second gap, of length close to one, must stay within range.
+At the same time the first two gaps together must exceed one. We treat
+the latter requirement first. Define
+\[
+ b=f_{k-1}+1=H-4,\qquad B=q^2/2,\qquad
+ \ell_i=q-\frac{2q}{m^2}\sum_{j=i+1}^{b}M_j\quad(0\le i\le b).
+\]
+The inertias here are those at the current rank.
+As long as $r<k$, \eqref{eq:strict} gives $F_b>q=\ell_b$.
+
+\begin{lemma}\label{lem:floor}
+The inequalities $F_i\ge\ell_i$ for $i\le b$ hold initially and
+persist under an update with the order and strict conditions above, at
+the same rank or after the predicted addition if the new rank is below
+$k$. In particular, before and tentatively after the update,
+\begin{equation}\label{eq:floor}
+ F_i\ge q-B/m\qquad(0\le i\le N).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At time zero the only deficits are $1/m$ at gaps zero and one.
+The sum from $2$ to $b$ includes $p$ terms of size at least $d^2$
+from the repeated $(d,1)$ part, and $2qpd^2\ge m$. This gives the
+initial comparison. Since $N\le 3p$ and $M_1\le2m$,
+\[
+ \frac{2q}{m}\sum_{j=1}^b M_j
+ \le 2q\left(2+\frac{24q^2p}{m}\right)<B .
+\]
+In particular $\ell_i\ge q-B/m$.
+
+For rows below $b$ the map $F\mapsto\widetilde F$ uses only indices
+through $b$, since the last pair is unswitched. It is nonnegative by
+Section~\ref{sec:op}. On input $\ell$ the velocities in
+\eqref{eq:velocity} at sites $1,\ldots,b$ are all $2q/m^2$,
+and the velocity at zero is at most $q/m^2$. Hence all gap changes
+through gap $b-1$ are nonnegative. Applying $K$ preserves these
+inequalities, so $\widetilde F_i\ge\ell_i$ there. At and beyond $b$
+use the tentative strict condition. A new edge increases the affected
+pressures by its positive span and only increases inertias, thus only
+decreases the comparison profile. Here positivity of the span follows
+already from the tentative floor on the ordinary pair.
+\end{proof}
+
+We have $B/m<1/10$. Since gaps zero and one are ordinary, the floor
+gives, for both the old and new lengths,
+\begin{equation}\label{eq:end}
+ g_0+g_1\ge(q-B/m)(1/m+1/q)>1 .
+\end{equation}
+The last inequality reduces to $q>B/q+B/m$. Also
+$v_0\ge(q-B/m)/(m(m+1))\ge v_*:=q/(2m^2)>0$.
+At a switch, its span $s$ satisfies
+\begin{equation}\label{eq:span}
+ 1-B/(qm)\le s\le1,\qquad
+ \widetilde F_i+s\ge q+1/2\quad(i=f,g).
+\end{equation}
+This proves the restoration asserted after \eqref{eq:prefix}.
+
+\subsection{An upper comparison for partial sums}
+Define the total positive excess, using the stiffness at the rank in
+question, by
+\[
+ E(F)=\sum_{i=0}^N W_i(F_i-q)_+,\qquad z_+=\max(z,0).
+\]
+For a tentative step use the old weights. From \eqref{eq:operator},
+$v_0>0$ and stochasticity,
+\begin{equation}\label{eq:excess}
+ (\widetilde F-q\mathbf1)_+\le P(F-q\mathbf1)_+,\qquad
+ E(\widetilde F)\le E(F),
+\end{equation}
+using \eqref{eq:balance}. At a switch the two changed weights drop
+from $1/c$ to $1/(c+2)$ and $s\le1$, so the increase from the
+tentative value is at most $2/(c+2)<1/q$. Section~\ref{sec:reset}
+will give a much smaller excess just before every addition. For now
+assume the bound $E(F)\le2/q$ at the old state.
+
+Put $J=6+2p=f_0-1$. All gaps through $J$ are ordinary at every rank.
+For $0\le i\le J$ set
+\[
+ U_i=\sum_{j=0}^i(g_j-q/a_j),\qquad
+ C_i=i+d^2\max\{0,\lfloor(i+1)/2\rfloor-3\}.
+\]
+Define $V_0=0$ and prescribe the successive differences by
+\begin{equation}\label{eq:curve}
+ a_i(V_i-V_{i-1})=-qB/m^2+v_* C_{i-1}\qquad(1\le i\le J).
+\end{equation}
+
+\begin{lemma}\label{lem:pad}
+Initially $U_i\le V_i$ throughout $0\le i\le J$. These inequalities
+propagate to the new lengths whenever $E(F)\le2/q$ and the lower
+comparison holds. In particular $g_1\le1$ at both times.
+\end{lemma}
+\begin{proof}
+As $C_j\ge j$, only the first $2B=q^2$ increments can be negative,
+each at least $-B/m^2$ since $a_i\ge q$ for $i\ge1$. Initially
+$U_0<0$ and for $1\le i\le J$,
+\[
+ U_i\le -\frac1{mq}+\frac{J}{qm^2}
+ \le-\frac{q^2 B}{m^2}\le V_i .
+\]
+Here $J+q^3 B\le m$ by \eqref{eq:par}. For $6+p\le j<J$ we have
+$C_j\ge d^2p/2$ and $a_{j+1}=d$. Counting just $p/2$ of these
+positive contributions and bounding the negative terms everywhere gives
+\[
+ V_J\ge \frac{qdp^2}{8m^2}-\frac{JB}{m^2}>\frac2q .
+\]
+Indeed the first term is $3/(16\cdot10^6)$ and $JB/m^2<1/q$.
+This controls the boundary because $U'_J\le E(\widetilde F)\le2/q$.
+
+For $1\le i<J$, telescoping the gap changes gives
+\[
+ U'_i=U_i+
+ \frac{a_{i+1}(U_{i+1}-U_i)-a_i(U_i-U_{i-1})}{M_{i+1}}-v_0 .
+\]
+The coefficients of the three $U$'s are nonnegative since
+$M_{i+1}\ge a_i+a_{i+1}$. Moreover $C_i-C_{i-1}\le M_{i+1}$.
+In fact the increment is one except when $i+1$ is even and at least
+eight, in which case it is $1+d^2$ and $w_{i+1}=d$.
+Substituting $V$ on the right and using $v_0\ge v_*$ thus gives at
+most $V_i$. At zero,
+\[
+ U'_0=(U_0+qU_1)/(m+q+1)-v_0\le0=V_0
+\]
+because $V_1=-B/m^2$. Finally $U_0\ge-B/m^2$ follows from the
+floor, so $g_1=1+U_1-U_0\le1$. The same holds for the new lengths
+by the tentative floor.
+\end{proof}
+\leanmap{LowerProfile, LowerFlow, LowerWire, LowerEnd, Pad, PadStart, PadBound, PadStep.}

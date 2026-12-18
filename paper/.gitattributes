@@ -1,0 +1,5 @@
+*.tex text eol=lf
+*.bib text eol=lf
+*.bbl text eol=lf
+.latexmkrc text eol=lf
+*.pdf binary

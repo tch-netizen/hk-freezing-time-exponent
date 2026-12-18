@@ -1,6 +1,8 @@
 # Freezing time of Hegselmann–Krause dynamics
 
-On the line, the worst-case number of synchronous updates grows as **Θ(n³)**. In every positive Euclidean dimension the worst case is **Ω(n³)**. The same lower-bound constant works at every sufficiently large population size, in every dimension and at every prescribed positive radius.
+On the line, the worst-case number of synchronous updates grows as **Θ(n³)**. In every positive Euclidean dimension it lies between **Ω(n³)** and **$O(n^{7/2})$**, with a uniform upper bound of $116816 n^{7/2}$. The same lower-bound constant works at every sufficiently large population size, in every dimension and at every prescribed positive radius.
+
+[Read the paper](paper/main.pdf) or [build it from source](paper/README.md). The cubic upper bound remains open even in the plane.
 
 At each update, every person takes the mean opinion of all people within a common listening radius, including themselves. People at precisely the radius count. The first freezing time is the first round whose next update changes no opinion.
 

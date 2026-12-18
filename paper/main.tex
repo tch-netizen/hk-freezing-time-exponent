@@ -1,0 +1,1592 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,graphicx,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=5.85in,textheight=8.8in,centering]{geometry}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Lean-Verified Bounds on Hegselmann-Krause Freezing Time in Every Dimension},
+  pdfauthor={Ting-Chun Huang}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\leanmap}[1]{\par\smallskip{\small\raggedright\noindent\emph{Lean correspondence.} #1\par}}
+\raggedbottom
+\begin{document}
+\title[Hegselmann--Krause Freezing Time in Every Dimension]{Lean-Verified
+Bounds on Hegselmann--Krause\\Freezing Time in Every Dimension}
+\author{Ting-Chun Huang}
+\address{Yuanpei College, Peking University, Beijing, China}
+\email{2300017770@stu.pku.edu.cn}
+\date{}
+\subjclass[2020]{Primary 91D30, Secondary 93A16}
+\keywords{Opinion dynamics, bounded confidence, freezing time, averaging,
+Hegselmann--Krause model, formal verification}
+\begin{abstract}
+We prove that synchronous Hegselmann--Krause dynamics with $n$
+labelled agents in Euclidean space reach a fixed profile within
+$116816n^{7/2}$ rounds. At each step every agent takes the mean of
+the opinions in a closed ball about its current opinion.
+Our bound improves Martinsson's $O(n^4)$ estimate. The constant is independent
+of the dimension and the common positive confidence radius. The proof
+combines the usual truncated energy with a potential on pairs of
+agents whose weights vary continuously as contacts change.
+On the line we prove a sharp order of $\Theta(n^3)$, with an upper
+bound of $194n^3$. A symmetric chain forces a succession of long waits
+between new contacts. Ye and Goel obtained a cubic lower bound on the
+line in concurrent work. Embedding the chain in a line preserves the
+first freezing time, giving an $\Omega(n^3)$ lower bound in every
+positive dimension. Whether the cubic upper bound holds even in the
+plane remains open. We formalize both upper bounds, the lower bound
+and the embedding in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+How long can a group keep changing its opinions if each person listens
+only to those already close enough? In the Hegselmann--Krause model
+the group can split permanently, so agreement on a single opinion is
+too much to ask. Even when the set of neighbours stays unchanged for
+many rounds, the opinions can continue to move. We ask for the first
+round at which every opinion stays exactly where it is.
+
+\subsection{Model and result}
+We use the common-radius model described by Hegselmann and
+Krause~\cite{HK}, building on earlier work of Krause.
+Fix $n\ge1$, $R>0$ and a real opinion $x_i(0)$ for each of $n$
+labels. At integer times $t\ge0$ the rule is
+\begin{equation}\label{eq:hk}
+ N_i(x)=\{j:|x_j-x_i|\le R\},\qquad
+ x_i(t+1)=\frac{1}{|N_i(x(t))|}\sum_{j\in N_i(x(t))}x_j(t).
+\end{equation}
+The test includes $i$ and both endpoints. Equal values enter once per
+label. Everyone uses the same old profile. Write $T_R(x(0))$ for
+the least $t\ge0$ with $x(t+1)=x(t)$, allowing infinity if there is
+no such time. A fixed initial profile thus has time zero. Put
+\[
+ T(n)=\sup_{R>0,\ x(0)\in\R^n}T_R(x(0)).
+\]
+
+\begin{theorem}\label{thm:main}
+There exist $\kappa>0$ and $n_0$ such that for every $n\ge n_0$
+some radius and initial profile have first freezing time at least
+$\kappa n^3$. For every $n\ge1$, every $R>0$ and every scalar initial
+profile, the first freezing time exists and is at most $194n^3$.
+In particular $T(n)=\Theta(n^3)$.
+\end{theorem}
+
+The upper bound makes the supremum a maximum, since the attainable
+times form a nonempty bounded set of integers. For each $\delta>0$
+we consequently have
+\[
+ n^{3-\delta}\le T(n)\le n^{3+\delta}
+ \quad\text{for every sufficiently large }n,
+\]
+by taking $n^\delta\ge\max\{1/\kappa,194\}$. The ratio $T(n)/n^2$
+is unbounded. Thus there is no uniform quadratic deadline, even if
+one asks only for some unchanged update by that deadline.
+
+\begin{corollary}\label{cor:dim}
+In $\R^{D'}$ use \eqref{eq:hk} with Euclidean distance and the vector
+mean. For every $n\ge n_0$, every integer $D'\ge1$ and every
+prescribed radius $\rho>0$, there is a labelled profile with finite
+first freezing time at least $\kappa n^3$.
+\end{corollary}
+
+For the vector rule, write $T_d(n)$ for the corresponding worst
+first freezing time in $\R^d$. A contact now includes the entire
+boundary of the closed ball. The following bound needs neither
+connectivity nor a bound on the initial diameter.
+
+\begin{theorem}\label{thm:hd}
+For all integers $d,n\ge1$, all $R>0$ and all profiles of $n$
+labelled agents in $\R^d$, the first freezing time $T$ exists and
+satisfies
+\[
+ T\le 116816\,n^{7/2}.
+\]
+More precisely, if the distinct final positions carry groups of
+sizes $a_1,\ldots,a_s$ and $M=\sum_{\ell=1}^s a_\ell^2$, then
+$T\le n+116815\,M\sqrt{nM}$.
+\end{theorem}
+
+Together with Corollary~\ref{cor:dim}, this gives
+$\kappa n^3\le T_d(n)\le116816\,n^{7/2}$ for all $n\ge n_0$,
+uniformly in $d\ge1$. Thus any growth exponent for a fixed
+dimension lies in $[3,7/2]$. Indeed, even the lower and upper
+limits of $\log T_d(n)/\log n$ lie in this interval. We do not
+know whether these limits coincide for $d\ge2$.
+
+\subsection{Earlier work and scope}
+In concurrent work, Ye and Goel~\cite[Theorem~1.1]{YG} obtained
+the cubic lower bound on the line and observed that it carries
+over to higher dimensions. We give an independent construction
+and a Lean~4 verification of both scalar bounds, the embedding
+and Theorem~\ref{thm:hd}. The scalar upper order is due to
+Bhattacharyya, Braverman, Chazelle and Nguyen~\cite{BBCN} and,
+by a different argument, Mohajer and Touri~\cite{MT}. Our
+formalization includes a proof of this known order. The
+coefficient $194$ is a convenient one for that proof.
+
+For the local averaging rule on the line, Mart\'inez et al.~\cite{MCBF}
+gave a linear lower bound and an $O(n^5)$ upper
+bound in the setting of robotic rendezvous. Touri and
+Nedi\'c~\cite{TN} obtained an $O(n^4)$ bound using an adjoint process.
+The two cubic bounds~\cite{BBCN,MT} appeared as preprints in 2012.
+Wedin and Hegarty~\cite{WH} showed that a line of agents with large
+groups at the ends can take $\Omega(n^2)$ rounds. In contrast, for
+a chain with equal spacings of one confidence radius, Hegarty and
+Wedin~\cite{HW} obtained $5n/6+O(1)$. Kurz~\cite{KurzControl}
+raised the possibility of a quadratic upper bound for the unaided
+process. See also the survey of Bernardo et al.~\cite{Survey},
+the finite-population computations of Kurz~\cite{Kurz} and the
+discussion of the mean rule in~\cite{Ordinal}.
+
+In several dimensions Chazelle~\cite{Chazelle} used total $s$-energy
+to bound the number of rounds. Bhattacharyya et al.~\cite{BBCN}
+obtained $O(n^{10}d^2)$ and a planar $\Omega(n^2)$ example using a
+regular polygon. Etesami and Ba\c{s}ar~\cite{EB} obtained $n^8+n$
+without a connectivity assumption. Martinsson~\cite{Martinsson}
+reduced the dimension-independent upper bound to $O(n^4)$.
+See respectively Theorems~4.4 and~5.1, Theorem~2 and
+Theorem~1.1 in the linked preprints of these three papers.
+Theorem~\ref{thm:hd} saves a factor of $\sqrt n$ in this last
+upper estimate. It uses a second potential to measure progress
+when the usual energy changes very little.
+
+\emph{Comparison with Ye and Goel.}
+Both constructions use a symmetric chain with heavy endpoints and
+triples whose outer agents start just beyond one another's range.
+Both track the pull across a cut, called tension in~\cite{YG} and
+pressure here. Ye and Goel use an outer and an inner buffer and
+analyse successive cycles of the chain~\cite[Sections~3--4]{YG}.
+Our chain uses a repeated block of two masses between a short
+transition region and the triples. We estimate the delay between
+possible contacts by a return bound for an averaging operator and
+control the remaining excess pressure using its weighted adjoint.
+The proof allows the next contact to lie beyond the entire time
+interval under study.
+
+The common radius is important. Among the October--November 2026
+preprints on heterogeneous systems, \cite{HetGraph} distinguishes
+stabilization of the neighbour graph from convergence of opinions.
+Examples of nonconvergence are given in~\cite{HetBC} for bounded
+confidence and in~\cite{HetBI} for bounded influence.
+The periodic constructions of~\cite{HetCycles} concern heterogeneous
+systems in higher dimensions with non-Euclidean norms. Another
+variation replaces the mean by an ordinal rule~\cite{Ordinal}.
+Our theorem concerns only the simultaneous arithmetic mean with a
+single common radius.
+
+\subsection{Organization and verification}
+Sections~\ref{sec:plan}--\ref{sec:induct} prove the scalar lower
+bound. The central estimates are Lemmas~\ref{lem:wait}
+and~\ref{lem:reset}. Section~\ref{sec:euclidean} embeds the scalar
+example and Section~\ref{sec:upper} proves the scalar upper bound.
+Section~\ref{sec:hd} proves the upper bound in every dimension
+independently of the scalar argument.
+We give module names for comparison with Lean. These indicate the
+corresponding parts of the formal proof, which often separates a
+matrix argument from its application to the chain. The intervening
+calculations and observations, such as attainment of the integer
+maximum, are an informal exposition of the argument. We distinguish
+literature and numerical evidence from the formal results.
+
+\leanmap{Challenge and Exponent define the scalar process and clocks.
+Solution proves \texttt{HK.theta\_cubic} and \texttt{HK.exact\_cubic}.
+EuclideanHK defines the vector model and proves the corollary.
+HighDimChallenge specifies the uniform bounds. HDResult proves
+\texttt{HK.Euclidean.seven\_halves} and
+\texttt{HK.Euclidean.terminal\_bound}.}
+
+\section{A line of groups with successive new contacts}\label{sec:plan}
+\subsection{How a long delay can be repeated}
+A large group near the left end of a chain moves only a little towards
+the one person it hears outside the group. A second large group at the
+right end plays the same role. The difficulty is to use these same two
+groups for a long sequence of delays. For this we intersperse triples of
+sites of multiplicities $1,c,1$. The two singletons start just out of
+range of each other. If they come within range, they add a direct
+pull across \emph{both} gaps of their triple. We call this event a
+\emph{switch}. There is a simultaneous switch in the reflected half.
+
+The extra pull spreads along the line by averaging. We will show that
+enough of it returns to the vicinity of the switch to keep the next
+triple out of range for a quadratic number of steps. We must also show
+that sufficiently little remains concentrated there if the next
+switch occurs. The first estimate gives the delay. The second
+allows us to repeat the argument without losing control of the geometry.
+A long stretch with no switches protects the two end groups throughout.
+
+\subsection{Parameters and initial conditions}
+In the lower-bound proof the radius is one. We group labels by
+their initial opinion, calling each such group a site. Labels in a site
+always see the same labels and hence stay together. If $w_i$ is the
+number of labels at site $i$, the update is thus exactly the mean of the
+sites in range weighted by $w_i$. Equality before and after an update
+at every site is equivalent to equality at every label.
+
+Fix an integer $k\ge2$ and set
+\begin{equation}\label{eq:par}
+ q=10^{12},\quad c=2q,\quad d=3q/2,\quad
+ p=q^{120}k,\quad m=1000qp,\quad H=8+2p+4k.
+\end{equation}
+The $H$ masses strictly to the left of the centre are
+\begin{equation}\label{eq:mass}
+ (m,1,q,2,3q/4,2,5q/4,1),\qquad (d,1)^p,\qquad(c,1,d,1)^k,
+\end{equation}
+where powers denote repetition. Append one mass $d$ and then the
+reversed list. Number the sites from $0$ to $2H$. Write $x_i$ for site
+positions, $g_i=x_{i+1}-x_i$ for gaps and $a_i=w_iw_{i+1}$.
+Take $x_0(0)=0$ and form the positions by adding the lengths given by
+\begin{equation}\label{eq:initial}
+ a_i g_i(0)=
+ \begin{cases}
+ q-1/m & i=0,1,\\
+ q+1/m^2 & 2\le i<H,
+ \end{cases}
+ \qquad g_{2H-1-i}(0)=g_i(0) \quad (0\le i<H).
+\end{equation}
+Reflection in $x_H(0)$ followed by reversal of the sites preserves
+the data and commutes with the update. The centre is fixed and the gaps
+remain symmetric. We work mainly with the left gaps $0,\ldots,N$, where
+$N=H-1$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{chain.pdf}
+\caption{The construction, schematically. Numbers at the sites denote
+multiplicities and brackets mark repeated blocks. The chain is
+reflected at the centre. The arc joins the singletons flanking one mass
+$c$. The next two singletons are still more than one unit apart.
+Distances and group sizes are not drawn to scale.}\label{fig:chain}
+\end{figure}
+
+For $0\le j<k$ the two gaps in triple $j$ have indices
+\[
+ f_j=7+2p+4j,\qquad f_j+1 .
+\]
+Their ordinary stiffnesses $a_i$ are both $c$. Their initial sum is
+$1+1/(qm^2)$. At \emph{rank} $r$ the graph of distinct sites has
+all consecutive edges and, in each half, the extra edge across the two
+gaps in triple $j$ exactly for $j<r$. In particular rank zero means a
+path. These graphs are predictions to be checked against the distances
+at each step. We only need ranks $0\le r<k$. Throughout the proof,
+a segment at rank $r$ is a sequence of updates in which the sites
+are strictly ordered and have the verified rank-$r$ graph at the
+\emph{input} to each update. The last output need not have that
+graph. A span is the sum of the two signed gaps, and we check
+positivity of all new gaps before interpreting spans as distances.
+
+\begin{proposition}\label{prop:delay}
+The profile \eqref{eq:initial} changes at every update from time $t$
+to $t+1$ with $2t\le k^3$.
+\end{proposition}
+We will prove the proposition in Section~\ref{sec:induct}. Large fixed
+constants allow room in both estimates on the spreading of the extra
+pull. Only $k$ varies. In particular both the population and the number
+of potential switches grow linearly with $k$.
+
+\leanmap{Weighted, Plan, PlanReflection, WireMirror, PlanStart.}
+
+\section{Pressure and one update}\label{sec:op}
+\subsection{An exact equation on gaps}
+Fix the graph of a rank $r$. Let $D_i$ be the total mass heard by
+site $i$, including $w_i$, and put $M_i=w_iD_i$. Define the pressure
+$F_\ell$ across gap $\ell$ by
+\[
+ F_\ell=\sum_{i\le\ell<j,\ i\sim j} w_iw_j(x_j-x_i).
+\]
+In $F_i-F_{i-1}$ the edges passing over site $i$ cancel. Dividing by
+$M_i$ gives the displacement of that site. On the left half this reads
+\begin{equation}\label{eq:velocity}
+ v_0=F_0/M_0,\qquad v_i=(F_i-F_{i-1})/M_i\ (1\le i\le N),
+ \qquad v_H=0 .
+\end{equation}
+The gaps change to $g'_i=g_i+v_{i+1}-v_i$.
+The linear relation $F=Kg$ has a scalar block $a_i$ on each ordinary
+gap and on each switched pair $f,f+1$ it has the block
+\[
+ K_{\{f,f+1\}}=
+ \begin{pmatrix}c+1&1\\1&c+1\end{pmatrix}.
+\]
+Indeed, the extra edge contributes the span $g_f+g_{f+1}$ to both
+pressures. Write $\mathbf1$ for the all-ones vector and $e_i$ for a
+coordinate vector. The entries of $W=K^{-1}\mathbf1$ are $1/a_i$ on
+ordinary gaps and $1/(c+2)$ on a switched pair. Thus $W_0=1/m$ and
+\begin{equation}\label{eq:weights}
+ 1/(3q)\le W_i\le1/q\qquad(1\le i\le N).
+\end{equation}
+
+Let $L$ be the symmetric path Laplacian on the left gaps with an
+edge of conductance $1/M_i$ between $i-1$ and $i$ for $1\le i\le N$.
+Each edge contributes the difference from the neighbouring value times
+the conductance. Equations~\eqref{eq:velocity} give
+\begin{equation}\label{eq:operator}
+ \widetilde F=Kg'=PF-mv_0e_0,\qquad P=I-KL .
+\end{equation}
+We call $\widetilde F$ tentative because the new positions are evaluated
+on the old graph. In particular it is meaningful even on a step that
+changes the graph. Symmetry of $L,K$ and $L\mathbf1=0$ give
+\begin{equation}\label{eq:balance}
+ P\mathbf1=\mathbf1,\qquad W^TP=W^T,\qquad PK=KP^T .
+\end{equation}
+If just the first available triple switches, its new span $s$ is added
+to both corresponding entries of $\widetilde F$ to obtain the actual
+$F'$. The reflected event only affects the other half.
+
+\subsection{Coefficients}
+An ordinary row $i$ has entries $\alpha_i=a_i/M_i$ to the left and
+$\beta_i=a_i/M_{i+1}$ to the right, with missing entries set to zero.
+The diagonal is $1-\alpha_i-\beta_i$. Each of the two denominators in
+$w_{i+1}/D_i+w_i/D_{i+1}$ contains at least $w_i+w_{i+1}$.
+For $i\ge1$ both contain at least one more label. In particular
+$P_{ii}\ge 1/(w_i+w_{i+1}+1)\ge 1/(3q)$ there for ordinary rows.
+At zero $M_0=m(m+1)$ and $M_1=m+q+1$. Even after subtracting the
+term $mv_0$, the diagonal coefficient is
+$1-m/(m+q+1)-1/(m+1)>0$.
+
+Put $D=c+d+2$. In a switched pair write $f$ for its left gap and
+$g=f+1$ for its right gap when used as an index. The three site
+inertias are $D,c(c+2),D$. Multiplying out $I-KL$ gives the following
+two rows on columns $f-1,f,g,g+1$,
+\begin{equation}\label{eq:block}
+ \begin{pmatrix}
+ (c+1)/D & 1-(c+1)/D-1/(c+2) & 1/(c+2)-1/D & 1/D\\
+ 1/D & 1/(c+2)-1/D & 1-(c+1)/D-1/(c+2) & (c+1)/D
+ \end{pmatrix}.
+\end{equation}
+All entries are positive. In particular $P$ is stochastic. We record
+the bounds
+\begin{equation}\label{eq:rates}
+ \begin{split}
+ 1\le M_i\le 8q^2 &\quad(2\le i\le 2H-2),\\
+ P_{ii}\ge1/(3q) &\quad(1\le i\le N),\\
+ P_{i,i-1}\ge1/(8q) &\quad(2\le i\le N).
+ \end{split}
+\end{equation}
+For the first, even sites in this range have mass at most $2q$ and
+hear at most four labels at other sites. Odd sites have mass at most two and
+hear at most $4q+3$ labels in total. For an ordinary left coefficient
+use $a_i\ge q$. In \eqref{eq:block} the smaller left coefficient is
+$d/((c+2)D)\ge1/(8q)$, and the diagonal is at least $1/(3q)$
+by \eqref{eq:par}.
+
+\leanmap{Cut, Stiffness, Flow, Half, RowFormula, Blocks, PlanRates, PlanMix.}
+
+\section{Which contact can occur next?}\label{sec:order}
+We need more than a bound on the maximum pressure. A negative deviation
+from $q$ at one gap must force negative deviations at every earlier gap.
+The corresponding assertion for the entire pressure profile would be
+too strong after adding an edge.
+
+\begin{lemma}\label{lem:clip}
+If $\min(F_i-q,0)$ is nondecreasing in $i$ and $F_0\ge0$, the same
+order holds for $\widetilde F$.
+\end{lemma}
+\begin{proof}
+Let $A,B'$ be consecutive rows of $P$ in that order and write
+$A[j],B'[j]$ for their sums through column $j$. We first show that
+\begin{equation}\label{eq:ratio}
+ A[j]/B'[j]\quad\text{is nonincreasing on the cutoffs with }B'[j]>0.
+\end{equation}
+The last ratio is one. For consecutive ordinary rows $i,i+1$, the
+ratios up to the final ones are
+$(1-\beta_i)/\alpha_{i+1}$ and $1/(1-\beta_{i+1})$.
+The former is $(D_{i+1}-w_i)/w_{i+2}$ and is at least
+$(w_{i+1}+w_{i+2})/w_{i+2}$. The latter is at most this value since
+$D_{i+2}\ge w_{i+1}+w_{i+2}$, also when $\beta_{i+1}=0$.
+
+For a switched pair $f,g$ the remaining possibilities are as follows.
+The entries in a row of the table begin at the first positive
+denominator and omit trailing ones.
+\[
+\begin{array}{c|ccc}
+ \text{row indices}&\multicolumn{3}{c}{\text{successive ratios}}\\ \hline
+ f-1,f & (c+2)/(c+1)&(c+2)/(c+1)&D/(D-1)\\
+ f,g & c+1 & c+1 &(D-1)/(d+1)\\
+ g,g+1 &(d+1)/d &(d+2)/(d+1)&
+\end{array}
+\]
+Indeed, in addition to \eqref{eq:block}, the right coefficient of
+row $f-1$ and the left coefficient of row $g+1$ are both $d/D$,
+and the right coefficient of row $g+1$ is $1/(d+2)$.
+The listed ratios decrease weakly to one. Two ordinary gaps separate
+successive designated pairs, so these cases exhaust the rows.
+
+Put $u=F-q\mathbf1$. If $B'u\ge0$ there is nothing to prove.
+Otherwise the negative entries of $u$ form a nonempty prefix ending
+at $h$ and $B'[h]>0$. Take $\lambda=A[h]/B'[h]\ge1$. Every prefix
+sum of $A-\lambda B'$ through $h$ is nonnegative, including where
+$B'[j]=0$. The vector $\min(u,0)$ is a nonnegative combination of
+negatives of prefix indicators ending at or before $h$, by successive
+differences. Its product with this row is nonpositive. For $j>h$,
+\eqref{eq:ratio} gives
+$A_j\le (A[j-1]/B'[j-1]) B'_j\le\lambda B'_j$.
+This also makes the contribution of the nonnegative tail nonpositive.
+Thus $Au\le\lambda B'u\le B'u$. The load in
+\eqref{eq:operator} can only lower the first entry.
+\end{proof}
+
+At rank $r<k$ put $f=f_r$, $g=f+1$. Maintain the strict condition
+\begin{equation}\label{eq:strict}
+ F_j>q\quad(g\le j\le N).
+\end{equation}
+It holds initially. As the pair is still open, $F_f+F_g>2q$.
+With $\alpha=1/(c+2)$ and $\beta=c/(c+d+1)$ its ordinary right row gives
+\[
+ \widetilde F_g-q
+ =\alpha(F_f+F_g-2q)+(1-2\alpha-\beta)(F_g-q)+\beta(F_{g+1}-q)>0 .
+\]
+Here $1-2\alpha-\beta>0$, since $d>1$.
+Rows farther right use only indices at least $g$. Thus
+\eqref{eq:strict} holds tentatively too. A later triple cannot have
+span at most one. If the present one does, then
+$\widetilde F_f+\widetilde F_g\le2q$ and $\widetilde F_f<q$.
+Lemma~\ref{lem:clip} gives
+\begin{equation}\label{eq:prefix}
+ \widetilde F_j<q\quad(0\le j\le f).
+\end{equation}
+At that event we will see that adding the span lifts both entries
+above $q$. Hence the clipped order is restored and the strict condition
+holds for the next pair.
+
+\leanmap{Cumulative, Clipped, LoadedClip, PlanClip, RightRow, StrictTail.}
+
+\section{Protecting the end of the line}\label{sec:ends}
+\subsection{A lower comparison}
+The second gap, of length close to one, must stay within range.
+At the same time the first two gaps together must exceed one. We treat
+the latter requirement first. Define
+\[
+ b=f_{k-1}+1=H-4,\qquad B=q^2/2,\qquad
+ \ell_i=q-\frac{2q}{m^2}\sum_{j=i+1}^{b}M_j\quad(0\le i\le b).
+\]
+The inertias here are those at the current rank.
+As long as $r<k$, \eqref{eq:strict} gives $F_b>q=\ell_b$.
+
+\begin{lemma}\label{lem:floor}
+The inequalities $F_i\ge\ell_i$ for $i\le b$ hold initially and
+persist under an update with the order and strict conditions above, at
+the same rank or after the predicted addition if the new rank is below
+$k$. In particular, before and tentatively after the update,
+\begin{equation}\label{eq:floor}
+ F_i\ge q-B/m\qquad(0\le i\le N).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At time zero the only deficits are $1/m$ at gaps zero and one.
+The sum from $2$ to $b$ includes $p$ terms of size at least $d^2$
+from the repeated $(d,1)$ part, and $2qpd^2\ge m$. This gives the
+initial comparison. Since $N\le 3p$ and $M_1\le2m$,
+\[
+ \frac{2q}{m}\sum_{j=1}^b M_j
+ \le 2q\left(2+\frac{24q^2p}{m}\right)<B .
+\]
+In particular $\ell_i\ge q-B/m$.
+
+For rows below $b$ the map $F\mapsto\widetilde F$ uses only indices
+through $b$, since the last pair is unswitched. It is nonnegative by
+Section~\ref{sec:op}. On input $\ell$ the velocities in
+\eqref{eq:velocity} at sites $1,\ldots,b$ are all $2q/m^2$,
+and the velocity at zero is at most $q/m^2$. Hence all gap changes
+through gap $b-1$ are nonnegative. Applying $K$ preserves these
+inequalities, so $\widetilde F_i\ge\ell_i$ there. At and beyond $b$
+use the tentative strict condition. A new edge increases the affected
+pressures by its positive span and only increases inertias, thus only
+decreases the comparison profile. Here positivity of the span follows
+already from the tentative floor on the ordinary pair.
+\end{proof}
+
+We have $B/m<1/10$. Since gaps zero and one are ordinary, the floor
+gives, for both the old and new lengths,
+\begin{equation}\label{eq:end}
+ g_0+g_1\ge(q-B/m)(1/m+1/q)>1 .
+\end{equation}
+The last inequality reduces to $q>B/q+B/m$. Also
+$v_0\ge(q-B/m)/(m(m+1))\ge v_*:=q/(2m^2)>0$.
+At a switch, its span $s$ satisfies
+\begin{equation}\label{eq:span}
+ 1-B/(qm)\le s\le1,\qquad
+ \widetilde F_i+s\ge q+1/2\quad(i=f,g).
+\end{equation}
+This proves the restoration asserted after \eqref{eq:prefix}.
+
+\subsection{An upper comparison for partial sums}
+Define the total positive excess, using the stiffness at the rank in
+question, by
+\[
+ E(F)=\sum_{i=0}^N W_i(F_i-q)_+,\qquad z_+=\max(z,0).
+\]
+For a tentative step use the old weights. From \eqref{eq:operator},
+$v_0>0$ and stochasticity,
+\begin{equation}\label{eq:excess}
+ (\widetilde F-q\mathbf1)_+\le P(F-q\mathbf1)_+,\qquad
+ E(\widetilde F)\le E(F),
+\end{equation}
+using \eqref{eq:balance}. At a switch the two changed weights drop
+from $1/c$ to $1/(c+2)$ and $s\le1$, so the increase from the
+tentative value is at most $2/(c+2)<1/q$. Section~\ref{sec:reset}
+will give a much smaller excess just before every addition. For now
+assume the bound $E(F)\le2/q$ at the old state.
+
+Put $J=6+2p=f_0-1$. All gaps through $J$ are ordinary at every rank.
+For $0\le i\le J$ set
+\[
+ U_i=\sum_{j=0}^i(g_j-q/a_j),\qquad
+ C_i=i+d^2\max\{0,\lfloor(i+1)/2\rfloor-3\}.
+\]
+Define $V_0=0$ and prescribe the successive differences by
+\begin{equation}\label{eq:curve}
+ a_i(V_i-V_{i-1})=-qB/m^2+v_* C_{i-1}\qquad(1\le i\le J).
+\end{equation}
+
+\begin{lemma}\label{lem:pad}
+Initially $U_i\le V_i$ throughout $0\le i\le J$. These inequalities
+propagate to the new lengths whenever $E(F)\le2/q$ and the lower
+comparison holds. In particular $g_1\le1$ at both times.
+\end{lemma}
+\begin{proof}
+As $C_j\ge j$, only the first $2B=q^2$ increments can be negative,
+each at least $-B/m^2$ since $a_i\ge q$ for $i\ge1$. Initially
+$U_0<0$ and for $1\le i\le J$,
+\[
+ U_i\le -\frac1{mq}+\frac{J}{qm^2}
+ \le-\frac{q^2 B}{m^2}\le V_i .
+\]
+Here $J+q^3 B\le m$ by \eqref{eq:par}. For $6+p\le j<J$ we have
+$C_j\ge d^2p/2$ and $a_{j+1}=d$. Counting just $p/2$ of these
+positive contributions and bounding the negative terms everywhere gives
+\[
+ V_J\ge \frac{qdp^2}{8m^2}-\frac{JB}{m^2}>\frac2q .
+\]
+Indeed the first term is $3/(16\cdot10^6)$ and $JB/m^2<1/q$.
+This controls the boundary because $U'_J\le E(\widetilde F)\le2/q$.
+
+For $1\le i<J$, telescoping the gap changes gives
+\[
+ U'_i=U_i+
+ \frac{a_{i+1}(U_{i+1}-U_i)-a_i(U_i-U_{i-1})}{M_{i+1}}-v_0 .
+\]
+The coefficients of the three $U$'s are nonnegative since
+$M_{i+1}\ge a_i+a_{i+1}$. Moreover $C_i-C_{i-1}\le M_{i+1}$.
+In fact the increment is one except when $i+1$ is even and at least
+eight, in which case it is $1+d^2$ and $w_{i+1}=d$.
+Substituting $V$ on the right and using $v_0\ge v_*$ thus gives at
+most $V_i$. At zero,
+\[
+ U'_0=(U_0+qU_1)/(m+q+1)-v_0\le0=V_0
+\]
+because $V_1=-B/m^2$. Finally $U_0\ge-B/m^2$ follows from the
+floor, so $g_1=1+U_1-U_0\le1$. The same holds for the new lengths
+by the tentative floor.
+\end{proof}
+\leanmap{LowerProfile, LowerFlow, LowerWire, LowerEnd, Pad, PadStart, PadBound, PadStep.}
+
+\section{Time between successive switches}\label{sec:wait}
+Call a step a candidate for a switch if the new span of the first
+open triple is at most one. We work conditionally on a segment of
+updates at a single rank. We include the last tentative result in the
+segment, without assuming its graph. Define
+\[
+ h=q^{100}k,\qquad t_0=q^{170}k^2 .
+\]
+
+\begin{lemma}\label{lem:wait}
+Suppose a switch has just produced rank $r$ with $1\le r<k$.
+Assume \eqref{eq:strict} for the previous rank on the tentative
+switching step, \eqref{eq:span} after the addition, and the floor
+\eqref{eq:floor} throughout the segment at rank $r$. If the next
+candidate occurs $t$ updates later, then $t>t_0$.
+\end{lemma}
+
+\begin{proof}
+Use time zero locally for the state just after the switch. Let $i=f_r$
+and $a=i-3=f_{r-1}+1$. The pressure at $a$ is at least $q+1/2$
+and all pressures from $a$ through $N$ exceed $q$. This includes the
+strict tail for the new rank, which propagates by Section~\ref{sec:order}
+up to and including the next tentative step. At $t=1,2$ the
+pressure at $i$ still exceeds $q$, since row $i$ and the two adjacent
+rows are ordinary and all their sources at time zero exceed $q$.
+We now give a lower estimate at $i$ valid for $3\le t\le t_0$.
+
+\smallskip
+\noindent\emph{A window through the centre.}
+Use the full reflected chain. Its gap equation away from the two ends
+is the same $I-KL$, with conductance $1/M_H$ between gaps $H-1$
+and $H$. Their equal pressures give zero velocity at $H$, so this
+agrees with the half equation. Write $P_{\rm full}$ for this full
+matrix before the two end loads. Take the interval of gap indices
+\[
+ I_0=\{H-u,\ldots,H+u-1\},\qquad u=h+4k+4 .
+\]
+Its ends are in the repetitions of $(d,1)$ and their reflection,
+since $p\gg h$ (indeed $p=q^{20}h$). All switched blocks lie wholly
+inside it. It has at most $3h$ entries, and every exterior gap is at
+least $h$ indices away from $i$. Let $Q$ be the principal submatrix
+of $P_{\rm full}$ on $I_0$ and $K_0$ the corresponding stiffness.
+There is no cut block, so
+\begin{equation}\label{eq:window}
+ Q=I-K_0 L_{I_0,I_0},\qquad QK_0=K_0Q^T,\qquad K_0\succeq qI .
+\end{equation}
+The last inequality is in the sense of quadratic forms. It follows
+from $a_j\ge q$ in this window and the block eigenvalues $c,c+2$.
+The entries of $Q$ are nonnegative and its row sums at most one.
+Subtract the constant $q-B/m$ from the full pressures and restrict
+to $I_0$, obtaining $Y$. No end load acts there and values outside
+are nonnegative after the subtraction. Therefore
+\begin{equation}\label{eq:dom}
+ Y(t)\ge Q^tY(0),\qquad Y_a(0)\ge1/2 .
+\end{equation}
+Here and below the pressure at the final time may be tentative.
+
+\smallskip
+\noindent\emph{How much of a row stays inside?}
+Choose a coordinate $z$ with $z_i=0$ and $z_j-z_{j-1}=M_j$
+on the full chain of gaps. At each interior index $Lz=0$ because
+the two weighted differences cancel. Hence $P_{\rm full}z=z$ in
+our window. From \eqref{eq:rates}, a row there moves at most two
+indices, hence at most $16q^2$ in $z$. Put
+$b_j'=1-z_j^2/h^2$ and $\eta=(16q^2)^2/h^2$. Outside $I_0$ we
+have $b'_j\le0$ since all increments are at least one. For $j\in I_0$,
+expansion of the square and harmonicity give
+\[
+ (P_{\rm full}b')_j
+ =b'_j-h^{-2}\sum_\ell (P_{\rm full})_{j\ell}(z_\ell-z_j)^2
+ \ge b'_j-\eta .
+\]
+Dropping the exterior terms only increases the left side. Iterating
+$Qb'\ge b'-\eta\mathbf1$ on the window using $Q\mathbf1\le\mathbf1$
+gives
+\[
+ (Q^s\mathbf1)_i\ge(Q^sb')_i\ge1-s\eta\ge1/2
+ \quad(0\le s\le t_0),
+\]
+because $t_0\eta=256q^{-26}<1/2$.
+
+\smallskip
+\noindent\emph{Return and transport to the preceding pair.}
+The unswitched column at $i$ has $K_0e_i=2q e_i$. From
+\eqref{eq:window} we obtain
+\[
+ 2q(Q^{2s})_{ii}
+ =(Q^s K_0 (Q^s)^T)_{ii}
+ \ge q\sum_{j\in I_0}(Q^s_{ij})^2\ge \frac{q}{4|I_0|},
+\]
+where the last step is Cauchy--Schwarz. Write $t=2s+\nu$ with
+$\nu=3$ or $4$. The path $i,i-1,i-2,a$, with an initial stay at
+$i$ if $\nu=4$, has each coefficient at least $1/(8q)$ by
+\eqref{eq:rates}. Thus $Q^\nu_{ia}\ge(8q)^{-4}$. Equation~\eqref{eq:dom}
+and the term returning to $i$ after $2s$ steps give
+\[
+ F_i(t)\ge q-B/m+\frac{1}{16|I_0|(8q)^4}>q .
+\]
+For the strict inequality use $|I_0|\le3h$ and
+$48h(8q)^4B<m$ from \eqref{eq:par}.
+Since the right gap of the next pair also has tentative pressure
+strictly above $q$ by Section~\ref{sec:order}, its span exceeds one
+through time $t_0$.
+\end{proof}
+
+\leanmap{PlanWindow, Harmonic, Survival, CompareWindow, PulseKernel, StagePulse, WindowWait.}
+
+\section{Why successive switches do not accumulate excess}\label{sec:reset}
+At a candidate step \eqref{eq:prefix} says that the positive excess
+is confined to the fixed suffix $S=\{f_0,\ldots,N\}$. Its size is
+$4k+1$. The time estimate now has a second use. By the end of this
+long interval very little of the initial excess can be in $S$, even
+if all of it started there.
+
+\begin{lemma}\label{lem:reset}
+If the excess at the beginning of a rank is at most $2/q$, then at
+a candidate step of that rank
+\begin{equation}\label{eq:small}
+ E(\widetilde F)\le 1/(50q),\qquad \max_i\widetilde F_i\le q+3/50 .
+\end{equation}
+For positive rank assume the hypotheses of Lemma~\ref{lem:wait}
+and clipped order. At rank zero start from \eqref{eq:initial}.
+After an addition the new excess is at most $2/q$.
+\end{lemma}
+
+\begin{proof}
+Throughout the segment, Section~\ref{sec:order} and
+Lemma~\ref{lem:floor} propagate the strict tail and positive endpoint
+speed from the initial conditions or the last switch.
+At rank zero the initial excess is at most $H/(qm^2)<1/(50q)$,
+and the maximum at most $q+1/m^2$. Both are nonincreasing on
+ordinary steps, including the tentative step, by
+\eqref{eq:operator} and \eqref{eq:excess} with $v_0>0$.
+
+For positive rank, use the same fixed half matrix $P$ throughout
+the interval of length $t>t_0$. In the inner product with weights $W$
+its adjoint has entries $P^*_{ij}=W_jP_{ji}/W_i$.
+It is stochastic and preserves the weighted sum by \eqref{eq:balance}.
+Set
+\[
+ \psi_s=(P^*)^s\mathbf1_S,\qquad
+ \mu=\sum_{j=0}^N W_j\psi_s(j)=\sum_{j\in S}W_j\le6k/q .
+\]
+Then $0\le\psi_s\le1$. Write $u$ for the positive part of $F-q\mathbf1$
+at the beginning of the rank. By support at the candidate and
+\eqref{eq:excess},
+\begin{equation}\label{eq:dual}
+ E(\widetilde F)
+ \le \langle\mathbf1_S,P^tu\rangle_W
+ =\langle\psi_t,u\rangle_W
+ \le \|\psi_t\|_\infty\,2/q .
+\end{equation}
+We show that $\|\psi_t\|_\infty\le1/100$.
+
+For a probability row $(p_i)$ the variance of the values $z_i$
+is $\sum_{i<j}p_i p_j(z_i-z_j)^2$, by expansion. Apply this identity
+in each row of $P^*$ and sum with weights $W$. Stationarity yields
+\begin{equation}\label{eq:diss}
+ \|\psi_s\|_W^2-\|\psi_{s+1}\|_W^2
+ \ge\gamma\sum_{j=1}^{N-1}(\psi_s(j+1)-\psi_s(j))^2,
+ \qquad \gamma=\frac1{72q^3}.
+\end{equation}
+Indeed the pair of columns $j,j+1$ in row $j$ has coefficient
+$W_jP^*_{jj}P^*_{j,j+1}=W_{j+1}P_{jj}P_{j+1,j}\ge\gamma$
+by \eqref{eq:weights} and \eqref{eq:rates}. We leave out index zero.
+
+Since $\|\psi_0\|_W^2=\mu$, summing over $0\le s<t_0$ gives one
+such $s$ with squared difference sum at most $\mu/(\gamma t_0)$.
+On $1,\ldots,N$, the minimum is at most $3q\mu/N$ and by telescoping
+and Cauchy--Schwarz the oscillation is at most
+$\sqrt{N\mu/(\gamma t_0)}$. Using $p\le N\le3p$ gives
+\[
+ \frac{3q\mu}{N}\le18q^{-120}<\frac1{400},\qquad
+ \frac{N\mu}{\gamma t_0}\le1296q^{-48}<\frac1{400^2}.
+\]
+Thus all entries except possibly zero are at most $1/200$. The only
+nonzero entries in column zero of $P^*$ are
+\[
+ P^*_{00}=\frac{q+1}{m+q+1},\qquad P^*_{10}=\frac{q}{m+q+1}.
+\]
+Both are less than $1/200$. Since $\psi_s(0)\le1$, one more step
+puts every entry at most $1/100$. Stochasticity preserves this bound
+through time $t$. This proves the first inequality in \eqref{eq:small}
+by \eqref{eq:dual}. On $S$ each weight is at least $1/(3q)$,
+which gives the second inequality. Outside $S$ use \eqref{eq:prefix}.
+Finally the cost of adding the edge is less than $1/q$, as observed
+after \eqref{eq:excess}.
+\end{proof}
+
+\leanmap{Jensen, Mixing, Endpoint, Tail, StageTail, Intervals, PlanActivation, PlanReset.}
+
+\section{Checking the graph and completing the lower bound}\label{sec:induct}
+\subsection{Pointwise bounds and geometry}
+We use two alternatives at a current state. Ordinarily all pressures
+are at most $q+3/5$. Immediately after a switch they are at most
+$q+1/10$ except on the switched pair where they are at most
+$q+11/10$. The latter alternative follows from \eqref{eq:small} and
+$s\le1$. In either case
+\begin{equation}\label{eq:cap}
+ \max_i\widetilde F_i\le q+3/5 .
+\end{equation}
+For the first case this is stochasticity and a nonnegative load.
+For the second, the two columns of the last switched pair have
+combined coefficient $d/D$ in either row of that pair by
+\eqref{eq:block}, also $d/D$ in the two adjacent ordinary rows and
+zero elsewhere. Thus the maximum is at most $q+1/10+d/D<q+3/5$.
+
+We now verify the graph using the new lengths and tentative pressures,
+assuming the comparisons proved above. Every previously switched pair
+has new span $(\widetilde F_f+\widetilde F_g)/(c+2)<1$ by
+\eqref{eq:cap}, so it keeps its edge. In such a pair each length is
+the pressure minus the span, divided by $c$. Hence it lies between
+$(q-B/m-1)/c$ and $(q+3/5)/c$, since the span is positive by the
+floor. At ordinary indices from $2$ on, the lengths are the reference
+lengths $q/a_i$ multiplied by a factor in
+$[1-B/(qm),1+3/(5q)]$. In the initial transition these reference
+lengths, starting at index two, are
+\[
+ 1/2,\quad 2/3,\quad 2/3,\quad 2/5,\quad 4/5 .
+\]
+Thereafter they are $2/3$ except for the two halves of each designated
+span, which have reference length $1/2$. All lengths here are strictly
+between zero and one. The first gap is positive and at most
+$(q+3/5)/m<1$. The second is positive and at most one by
+Lemma~\ref{lem:pad}.
+
+The first two lengths together exceed one by \eqref{eq:end}.
+For any other two consecutive gaps outside a designated pair
+the reference sum is at least $16/15$, including the second and
+third gaps and the two at the centre. If one of the two is switched
+its neighbour outside its own pair has reference length $2/3$.
+Every length from gap one on is at least its reference length times
+$1-(1+B/m)/q$, so these sums all exceed one. Every interval of
+three or more gaps contains such a nondesignated pair. This proves
+that only a designated pair can add a new edge. By
+Section~\ref{sec:order} only the first open one on each side can do
+so. For this pair equality of the span to one counts as contact.
+The same checks at time zero use the prescribed pressures,
+$g_1(0)<1$, \eqref{eq:end} and the strict initial spans. Hence the
+initial graph really is a path.
+
+\subsection{The time induction}
+\begin{proof}[Proof of Proposition~\ref{prop:delay}]
+At time $t$ with $2t\le k^3$ we maintain rank $r<k$ and its verified
+graph, the clipped and strict orders, the comparisons $\ell_i\le F_i$
+for $i\le b$ and $U_i\le V_i$ for $i\le J$, the bound $E(F)\le2/q$
+and the pointwise alternatives above. We also keep the segment since
+entry to that rank, starting at time $u$, with the same graph and
+bounds throughout. If $r>0$, the entry has the pulse
+\eqref{eq:span} on the preceding pair, all pressures from its right
+gap onwards exceed $q$, and
+\begin{equation}\label{eq:clock}
+ u\ge (r-1)k^2 .
+\end{equation}
+At time zero take $u=r=0$. The path check, \eqref{eq:initial},
+Lemmas~\ref{lem:floor} and~\ref{lem:pad} and the initial excess estimate
+give all these properties.
+
+Suppose $2(t+1)\le k^3$. Advance the positions once on the verified
+graph. For the tentative pressures we have the clipped and strict
+orders, the floor and \eqref{eq:excess}. Hence the upper comparison
+is available before any decision about changes of graph. Apply
+\eqref{eq:cap} and the geometry check. These checks assume nothing
+about the new graph or its excess. If there is no candidate, we
+extend the segment by one. Otherwise the new contact occurs on both
+sides. If $r>0$, Lemma~\ref{lem:wait}, applied through the tentative
+step, gives $t+1-u>t_0\ge k^2$. Thus $t+1>rk^2$, also true for
+the first switch. We cannot have $r+1=k$, for then
+$t+1>(k-1)k^2\ge k^3/2$ since $k\ge2$.
+
+Use Lemma~\ref{lem:reset} on the same segment to obtain
+\eqref{eq:small}. Adding the span now gives the second pointwise
+alternative, restores the excess bound and supplies the pulse.
+Equations~\eqref{eq:prefix} and \eqref{eq:span} restore clipped
+order and give the new strict tail. The lower comparison weakens
+when the degrees increase, and the $U_i$ are unchanged by recomputing
+pressure. Start a new segment with rank $r+1$ and $u=t+1$.
+This proves the induction without assuming that a future switch
+ever occurs. At every time covered by it the leftmost site moves by
+at least $v_*>0$.
+\end{proof}
+
+\subsection{Passing to every sufficiently large population}
+The population of the construction is at most $Ak$ for the integer
+\[
+ A=2q\bigl(17+2(2q^{120}+4)\bigr)+2\cdot1000q^{121}.
+\]
+Indeed there are $2H+1$ sites, each of mass at most $2q$ apart from
+the two end masses $m$. For any $n\ge3A$, choose
+$k=\lfloor n/A\rfloor\ge2$. Add the remaining labels, if any, at
+one point two radii above the initial maximum. They remain there and
+the original labels remain in their initial convex hull, by induction
+using the averaging rule. Neither set ever hears the other. Therefore
+the fixed-step tests agree at every time, including the first fixed
+time. By Theorem~\ref{thm:upper} this time $T$ exists. By
+Proposition~\ref{prop:delay} we have $2T>k^3$. Since $n\le2Ak$,
+\begin{equation}\label{eq:all}
+ T\ge \kappa n^3,\qquad \kappa=\frac1{2(2A)^3}.
+\end{equation}
+This proves the lower half of Theorem~\ref{thm:main}.
+
+\leanmap{PairInfluence, PlanCap, GapBand, ReflectGeometry, PlanGeometry, History, Switch, Induction, Padding, CubicTransfer, Solution.}
+
+\section{The Euclidean lower bound}\label{sec:euclidean}
+\begin{proof}[Proof of Corollary~\ref{cor:dim}]
+Take any scalar witness with radius $R>0$ and exact first time $T$.
+For any dimension $D'\ge1$ and requested radius $\rho>0$, fix a
+coordinate unit vector $e$ in $\R^{D'}$ and set
+$L_0(x)=(\rho/R)x e$. For each pair of labels,
+\[
+ \|L_0(x_i)-L_0(x_j)\|_2=(\rho/R)|x_i-x_j| .
+\]
+Thus the two closed confidence tests agree, including at equality.
+The mean of any nonempty list of images is the image of its mean.
+Since each label hears itself, induction gives $y_i(t)=L_0(x_i(t))$
+for the Euclidean process from the images. Injectivity of $L_0$ gives
+equivalence of the two fixed-step tests at each $t$. Hence the first
+time is exactly $T$. Apply \eqref{eq:all}. The same $\kappa$ and
+threshold work for every dimension and radius.
+\end{proof}
+
+Only collinear configurations are needed. Repeated opinions carry
+their full label multiplicities. The conclusion concerns the model
+that permits these configurations. It gives no lower bound under a
+requirement of full affine span or distinct initial opinions.
+
+\leanmap{EuclideanHK, in particular
+\texttt{first\_embed} and \texttt{HK.Euclidean.cubic\_lower}.}
+
+\section{A uniform cubic upper bound}\label{sec:upper}
+
+Bhattacharyya, Braverman, Chazelle and Nguyen~\cite{BBCN} and
+Mohajer and Touri~\cite{MT} established the cubic upper bound on the
+line. We return to the label notation of \eqref{eq:hk} and use local
+symbols independent of the construction. Our version follows the leftmost
+active opinion over two updates, as in~\cite{BBCN}. We keep track of
+the number of labels tied at this opinion in the intermediate round.
+The constant below is deliberately loose.
+
+\begin{theorem}\label{thm:upper}
+For every $n\ge 1$, every $R>0$ and every initial profile on the line,
+the first freezing time $T$ exists and satisfies $T\le 194n^3$.
+\end{theorem}
+
+\subsection{The leftmost active opinion}
+Write $N_i(x)=\{j:|x_j-x_i|\le R\}$ at a profile $x$.
+Call a label \emph{active} if it has a neighbour with a different
+opinion. An inactive label at $u$ stays at $u$ and remains inactive.
+Indeed, all labels at $u$ average only one another, and every other
+opinion lies strictly below $u-R$ or strictly above $u+R$. On each
+side the labels average only opinions on that side, so the same
+separation holds after the update.
+
+If no label is active, the profile is fixed. Thus at any nonfixed
+profile we may choose a \emph{front} $a$, an active label with least
+opinion among active labels. Put $p=x_a$, $L=N_a(x)$ and $k=|L|$.
+Every opinion in $L$ lies in $[p,p+R]$, since a neighbour strictly to
+the left of $a$ would itself be active. Write $y$ for the next profile.
+In particular, $p\le y_a\le p+R$.
+
+Suppose $x_j\ge p$ and put $B=N_j(x)$. Then
+\begin{equation}\label{eq:upper-comparison}
+  |B|(y_j-y_a)
+  \ \ge\ \sum_{i\in B\setminus L}(x_i-y_a)\ \ge\ 0.
+\end{equation}
+Indeed, within $L$ the condition for membership in $B$ is just
+$x_i\ge x_j-R$, since $x_i\le p+R\le x_j+R$.
+When $B\cap L$ is nonempty its mean is at least the mean $y_a$ of
+$L$, as every omitted opinion is smaller than every retained one.
+Hence the contribution of $B\cap L$ to the sum of $x_i-y_a$ over
+$B$ is nonnegative, also when the intersection is empty.
+Every $i\in B\setminus L$ satisfies $x_i>p+R$, since
+$x_i\ge x_j-R\ge p-R$.
+
+If $b$ is a front at $y$, it was active at $x$, so $x_b\ge p$.
+Applying~\eqref{eq:upper-comparison} at two consecutive times gives,
+for a third profile $z$ with front $c$,
+\begin{equation}\label{eq:upper-order}
+   p\le y_a\le y_b\le z_b\le z_c .
+\end{equation}
+
+\subsection{Progress over two updates}
+\begin{lemma}\label{lem:upper-progress}
+Let $x,y,z$ be three successive profiles with fronts $a,b,c$,
+respectively. If at most $M$ labels have opinion $y_b$ in $y$, then
+\[
+   z_c-x_a\ \ge\ \frac{R}{D},
+   \qquad D=8\bigl(n+M(M+1)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Keep $p,L,k$ as above and put $\Delta=y_a-p$.
+If $n\Delta\ge R/2$, then~\eqref{eq:upper-order} suffices.
+Suppose henceforth that $n\Delta<R/2$.
+
+First we show that every $j$ with $y_j>y_a$ satisfies
+\begin{equation}\label{eq:upper-gap}
+   y_j-y_a\ \ge\ \max\left\{\frac{R}{2n},\frac{R}{4k}\right\}.
+\end{equation}
+Such a $j$ had $x_j\ge p$, since all labels strictly below $p$ were
+inactive and stayed put. With $B=N_j(x)$ we have
+$\ell=|B\setminus L|\ge 1$. Otherwise $j\in B\subseteq L$, and then
+all of $L$ lies within distance $R$ of $x_j$, giving $B=L$ and
+$y_j=y_a$. Each of the $\ell$ terms on the right
+of~\eqref{eq:upper-comparison} exceeds $R-\Delta>R/2$.
+Now use both $|B|\le n$ and $|B|\le k+\ell\le 2k\ell$.
+
+If $y_b>y_a$, equations~\eqref{eq:upper-order}
+and~\eqref{eq:upper-gap} finish the proof. Assume $y_b=y_a$.
+We claim that every $j\in L$ is still a neighbour of $b$ at $y$.
+For such $j$ we have $L\subseteq B=N_j(x)$, and now
+$\ell=|B\setminus L|$ may be zero. Since the nonnegative
+differences $x_i-p$ for $i\in L$ sum to $k\Delta$, we have
+$x_j-p\le k\Delta$. Thus
+\[
+  (k+\ell)(y_j-y_a)
+   =\sum_{i\in B\setminus L}(x_i-y_a)
+   \le \ell(k\Delta+R)\le (k+\ell)R.
+\]
+Here $x_i\le x_j+R$ for $i\in B$ and $\ell\Delta\le n\Delta<R/2$.
+Together with~\eqref{eq:upper-comparison} this proves the claim.
+
+Let $s=|N_b(y)|$ and $m=|\{i:y_i=y_b\}|$. We have $s\ge k$ by the
+claim and $s\ge m+1$ by activity. Since $b$ is a front, each of the
+$s-m$ neighbours outside the tie lies above $y_b$, at distance at
+least $R/(4k)$ by~\eqref{eq:upper-gap}. Averaging gives
+\[
+   z_b-y_b\ \ge\ \frac{s-m}{s}\,\frac{R}{4k}.
+\]
+If $s\ge 2m$ this is at least $R/(8n)$. Otherwise
+$k\le s<2m\le 2M$ and $(s-m)/s\ge 1/(m+1)$, since $s-m\ge 1$.
+In this case the advance is at least $R/(8M(M+1))$.
+Either bound gives the lemma by~\eqref{eq:upper-order}.
+\end{proof}
+
+\subsection{Counting the updates}
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+To obtain a bound independent of the initial diameter, we measure
+travel only in intervals around initial opinions, using
+\[
+   \Phi(u)=\sum_i
+   \min\{4R,\max\{0,u-x_i(0)+2R\}\}.
+\]
+This function is nondecreasing and takes values in $[0,4nR]$.
+Every opinion $u$ attained at any time lies within $R$ of an initial
+opinion. Indeed, if $[u-R,u+R]$ were initially empty, each side
+would average only on its own side, keeping the interval empty forever.
+For a label $i$ with $|u-x_i(0)|\le R$, the entire interval $[u,u+R]$
+lies in $[x_i(0)-2R,x_i(0)+2R]$, where its summand has slope one.
+Consequently, for any attained $u$,
+\[
+     0\le d\le R,\quad v\ge u+d
+     \quad\Longrightarrow\quad \Phi(v)-\Phi(u)\ge d.
+\]
+
+Suppose the profiles at times $0,\ldots,K+1$ are all nonfixed.
+For each such $t$ let $p_t$ be the front opinion and $U_t=\Phi(p_t)$.
+Set $G_t=U_t+U_{t+1}$ for $0\le t\le K$. Use Lemma~\ref{lem:upper-progress}
+with $M=n$ and $D=8(n+n(n+1))$. Since $R/D\le R$, for $0\le t<K$
+we obtain
+\[
+  G_{t+1}-G_t=U_{t+2}-U_t\ge R/D.
+\]
+Summing gives $KR/D\le G_K-G_0\le 8nR$, whence
+$K\le 64n(n+n(n+1))$. This precludes arbitrarily long nonfixed
+prefixes, so there is a first fixed time $T$. If $T\ge 3$, take
+$K=T-2$. Including the immediate case $T\le 2$, we obtain
+\[
+    T\le 64n^3+128n^2+2\le 194n^3.\qedhere
+\]
+\end{proof}
+
+\leanmap{\texttt{Front} and \texttt{Inactivity} give the front and persistence
+properties. \texttt{Spread} proves the comparison, gap and retention
+estimates. \texttt{Drift} supplies the two averaging bounds used in
+\texttt{Progress} for \texttt{HK.two\_round\_progress}.
+\texttt{Space} defines $\Phi$ as \texttt{HK.travel}.
+In \texttt{Counting}, \texttt{HK.count\_light} allows any selection
+of two-update intervals with at most $M$ tied labels at the middle
+front. Taking all intervals gives \texttt{HK.time\_by\_mass} and
+then \texttt{HK.cubic} with $M=n$. Lean first obtains existence of
+$T$ from \texttt{HK.first\_by} in \texttt{Finite}. Here the same
+count on a finite prefix also proves existence directly.}
+
+\section{A uniform upper bound in Euclidean space}\label{sec:hd}
+
+We prove Theorem~\ref{thm:hd}. The argument on the line followed
+a leftmost moving group. In Euclidean space a group that looks
+isolated in a particular direction may still hear agents off to
+the side. We will test the motion around \emph{every} agent and
+then add the tests together.
+
+There are two ways to detect progress. First, the usual energy
+decreases by at least a sum of squares of displacements. This can
+be small if a large group moves slowly. Our second test measures
+the change in a weighted sum of pairwise distances, with a linear
+as well as a quadratic scale. It can detect slow motion. For this
+test the number of neighbours would be a troublesome weight since
+it jumps at a contact change. Instead a neighbour at distance $r$
+in units of the radius contributes $(1-r^2)_+$, where
+$a_+=\max(a,0)$. For example, a neighbour half a radius away
+contributes $3/4$ and one exactly a radius away contributes zero.
+Both still enter the update with weight one. We will control the
+cost of changing these continuous weights by the same squares that
+occur in the energy estimate.
+
+\subsection{One round and its energy}
+Divide the initial positions by $R$. The listener sets for radius
+one are exactly the original sets, and scaling commutes with taking
+means. This conjugates the whole orbit and preserves the first
+fixed time. Work at radius one and write $x$ and $y$ for consecutive
+profiles. Use $i\sim j$ for an old contact. All contact sums count
+\emph{ordered} pairs, including self-pairs. Let $d_i$ be the number
+of labels heard by $i$, $m_i$ the number at $x_i$, and put
+\[
+ v_i=x_i-y_i,\qquad s_i=\|v_i\|,\qquad V=\sum_i m_i s_i.
+\]
+Then $d_i v_i=\sum_{j\sim i}(x_i-x_j)$ and $s_i\le1$. Labels at
+the same point have identical updates and stay together forever.
+Thus the number $S$ of distinct positions never increases. A round
+in which two previously distinct positions coalesce is called a
+merger. There are at most $n-1$ such rounds.
+
+On a contact abbreviate $r=x_i-x_j$, $r'=y_i-y_j$ and $w=v_i+v_j$.
+Consider the truncated energy of the usual argument
+\cite{BBCN,Martinsson} and the sum of squared contact lengths,
+\[
+ E(x)=\sum_{i,j}\min\{\|x_i-x_j\|^2,1\},\qquad
+ F=E(x)-E(y),\qquad L=\sum_{i\sim j}\|r\|^2.
+\]
+We need the square of the \emph{sum} of the displacements, as in the
+kinetic energy calculation of Chazelle and Wang~\cite{CW}. Here is
+the expansion, including a row term we will use again,
+\begin{equation}\label{eq:hdbal}
+ \|r\|^2-\|r'\|^2
+ =\|w\|^2-2\langle r',w\rangle+4\langle v_i,y_i-x_j\rangle.
+\end{equation}
+Indeed $r=r'+v_i-v_j$ and $y_i-x_j=r'-v_j$.
+Bound $E(y)$ from above by using $\|r'\|^2$ on old contacts and
+one elsewhere. In the sum of \eqref{eq:hdbal} the middle term
+cancels under reversal and the last sums to zero for each $i$ by
+the mean rule. On pairs at the same position $w=2v_i$. In particular
+\begin{equation}\label{eq:hddiss}
+ F\ge\sum_{i\sim j}\|w\|^2\ge\sum_i m_i s_i^2\ge\sum_i s_i^2,
+ \qquad \sum_i d_i s_i^2\le nF.
+\end{equation}
+
+\leanmap{In this section module names denote files in
+\texttt{highdim/lean/} with suffix \texttt{.lean}. The local
+namespace is \texttt{HK.Euclidean.HD}. See HDScale
+(\texttt{scale\_first}), HDBase (\texttt{row\_force},
+\texttt{speed\_le}), HDSites (\texttt{count\_step}), HDBalance
+(\texttt{balance\_pair}) and HDEnergy (\texttt{drop},
+\texttt{dissipation}).}
+
+\subsection{How much motion is needed?}
+We first show that a moving round without a merger satisfies
+\begin{equation}\label{eq:hdcost}
+ 1\le64 V+4096 n F .
+\end{equation}
+For any vectors $u_i$, summing the averaging equation in the two
+orientations gives the identity
+\begin{equation}\label{eq:hdflux}
+ 2\sum_i d_i\langle u_i,v_i\rangle
+ =\sum_{i\sim j}\langle u_i-u_j,r\rangle .
+\end{equation}
+Use the radial field and its associated scalar function
+\[
+ u(a)=\frac{a}{\max\{2,\|a\|\}},\qquad
+ \phi(a)=\langle u(a),a\rangle-\|u(a)\|^2.
+\]
+For $\|h\|\le1$ we have
+$\langle h-u(a),a-2u(a)\rangle\le0$. Indeed the second vector is
+zero for $\|a\|\le2$ and a positive multiple of the unit vector
+$u(a)$ otherwise. Taking $h=u(b)$ and expanding gives
+\[
+ \phi(a)-\phi(b)\ge
+ \langle u(b),a-b\rangle+\|u(a)-u(b)\|^2 .
+\]
+Swapping $a,b$ shows that $\phi$ is $1$-Lipschitz, and adding the
+two inequalities gives
+\begin{equation}\label{eq:hdclip}
+ 2\|u(a)-u(b)\|^2\le\langle u(a)-u(b),a-b\rangle .
+\end{equation}
+Also, replacing $u(b)$ in the inner product by
+$u(a)-(u(a)-u(b))$ and completing a square yields
+\begin{equation}\label{eq:hddrop}
+ \phi(a)-\phi(b)\ge\langle u(a),a-b\rangle-\|a-b\|^2/4.
+\end{equation}
+
+Fix a label $k$. Set $u_i=u(x_i-x_k)$ and call
+$W_k=\sum_i d_i\langle u_i,v_i\rangle$ the work about $k$.
+Every term on the right of \eqref{eq:hdflux} is nonnegative by
+\eqref{eq:hdclip}. Call $i$ exposed if it hears some label at
+distance greater than $1/2$. Suppose there is no merger. If two
+adjacent labels are both unexposed, each hears all neighbours of
+the other by the triangle inequality. Their updates agree, so
+they must already coincide.
+
+For each exposed $i$ heard by $k$, choose one contact $(i,j)$ of
+length greater than $1/2$. Both ends lie within two of $x_k$, so
+its contribution to $2W_k$ is $\|r\|^2/2>1/8$. These ordered
+contacts have different first indices. Hence $k$ hears at most
+$16W_k$ exposed labels, counting itself if exposed. A moving $k$
+has a neighbour at a different position, so at least one of the
+two is exposed. Counting both orientations of all contacts between
+unequal positions gives, with $A$ their ordered count,
+\begin{equation}\label{eq:hdlinks}
+ s_k>0\ \Longrightarrow\ W_k\ge1/16,\qquad A\le32\sum_k W_k .
+\end{equation}
+
+We must compare the degree weights in $W_k$ with the multiplicities
+in $V$. The sum with $d_i$ replaced by $m_i$ is at most $V$. The
+difference is a sum over the $A$ unequal contacts. Pair their
+orientations by writing
+\[
+ 2(\langle u_i,v_i\rangle+\langle u_j,v_j\rangle)
+ =\langle u_i+u_j,w\rangle+\langle u_i-u_j,v_i-v_j\rangle .
+\]
+For $\lambda>0$ the first term times $\lambda$ is at most
+$1+\lambda^2\|w\|^2$. For the second use
+$\langle a,b\rangle\le\|a\|^2+\|b\|^2/4$ and \eqref{eq:hdclip}
+to bound it by $(\langle u_i-u_j,r\rangle+s_i^2+s_j^2)/2$.
+Sum over the ordered unequal contacts and apply
+\eqref{eq:hddiss} and \eqref{eq:hdflux}. We get
+\[
+ 4\lambda(W_k-V)\le A+\lambda W_k+(\lambda^2+\lambda n)F.
+\]
+In particular $\lambda W_k\le2\lambda V+A+(\lambda^2+\lambda n)F$.
+Set $\lambda=64n$ and sum over $k$. By \eqref{eq:hdlinks},
+$2nA\le128n^2 V+nA+4160n^3 F$. Substitute the resulting bound
+on $A$ back at a moving $k$ to get
+$4n\le256nV+8320n^2 F$. This implies \eqref{eq:hdcost}.
+
+\leanmap{HDTilt (\texttt{action\_eq}), HDRadial (\texttt{flux}),
+HDClip (\texttt{huber\_lower},
+\texttt{clip\_cocoercive}, \texttt{huber\_drop}), HDLocal
+(\texttt{equal\_of\_short}, \texttt{local\_contrib}), HDNearby
+(\texttt{moving\_work}, \texttt{links\_work}), HDSigned
+(\texttt{signed\_work}) and HDWorkCost
+(\texttt{links\_bound}, \texttt{cost\_lower}).}
+
+\subsection{A bounded set of coordinates}
+The second test will compare all pairs, even agents in groups that
+start arbitrarily far apart. We can translate permanently separated
+groups independently for this calculation.
+
+Project onto any unit vector. If initially the strip $(a,a+1]$ is
+empty in this projection, a label at or below $a$ cannot hear one
+strictly above $a+1$. Averaging keeps every label on its own side,
+so the separation persists. Above a given initial projected
+coordinate $b$, one of the $n$ disjoint strips
+$(b+j,b+j+1]$, $0\le j<n$, is empty since there are only $n-1$
+other labels. The projected coordinate of this label can therefore
+never exceed $b+n$. Apply this argument in the direction of its
+displacement to see that every label stays within $n$ of its
+starting point.
+
+Put two labels in the same class if they start on the same side
+of every such empty strip in every direction. Two members start
+within $n$ of one another, by projecting from one towards the
+other and using the same strips. Choose one initial point per class
+and denote it by $b_i$ for all members $i$. At every time we have
+\[
+ p_i=x_i-b_i,\qquad \|p_i\|\le2n,\qquad
+ i\sim j\ \Longrightarrow\ b_i=b_j .
+\]
+Write $p'_i=y_i-b_i$. On each old contact both
+$p_i-p_j=r$ and $p'_i-p'_j=r'$ hold, even if the contact breaks.
+All listener sets continue to use the original positions.
+
+\leanmap{HDSpan (\texttt{empty\_strip}, \texttt{gap\_orbit},
+\texttt{displacement}) and HDFrame (\texttt{frame\_exists},
+\texttt{point\_edge}, \texttt{point\_edge\_next}).}
+
+\subsection{Continuous weights and the test at one centre}
+Define the overlap weights and their total by
+\[
+ \mu_i=\sum_j(1-\|x_i-x_j\|^2)_+,\qquad
+ M=\sum_i\mu_i=n^2-E(x).
+\]
+Thus $m_i\le\mu_i\le n$ and $n\le M\le n^2$. A prime denotes
+the updated value, so $M'=M+F$. Individual weights need not
+increase. To control their changes, take any nonnegative numbers
+$h_i$. For old contacts bound the new contribution from below by
+$1-\|r'\|^2$ and for old noncontacts by zero. Multiply by $h_i$
+and sum \eqref{eq:hdbal}. The last term still cancels in each
+row. Reversing orientations in the middle term gives
+\begin{equation}\label{eq:hdexchange}
+ \sum_i(\mu'_i-\mu_i)h_i\ge
+ \sum_{i\sim j}\bigl(h_i\|w\|^2-(h_i-h_j)\langle r',w\rangle\bigr).
+\end{equation}
+The occurrence of $w$ here allows the energy loss to control the
+change of weights, even at the instant a new contact forms.
+
+For $\|z\|\le2n$ let
+\[
+ \begin{aligned}
+ K(p,z)&=32n^2-n\phi(p-z)-\|p-z\|^2, &
+ Q_x(z)&=\sum_i\mu_i K(p_i,z),\\
+ g_i&=n u(p_i-z)+2(p_i-z), &
+ A_z&=\sum_i d_i\langle g_i,v_i\rangle .
+ \end{aligned}
+\]
+The kernel $K$ is symmetric. On the ball of radius $2n$,
+$\|p-z\|\le4n$ and $0\le\phi(p-z)\le\|p-z\|$, so
+$0\le K\le32n^2$. The difference of the two squared norms
+costs at most $8n$ times the change in one argument. Thus $K$ is
+$9n$-Lipschitz in each argument there, and $\|g_i\|\le9n$.
+
+On an old contact write $c_{ij}=\langle g_i-g_j,r\rangle$. Then
+\begin{equation}\label{eq:hdslope}
+ c_{ij}\ge2\|r\|^2,\qquad \|g_i-g_j\|^2\le4n c_{ij}.
+\end{equation}
+In fact, writing $a=u(p_i-z)-u(p_j-z)$, we have
+$g_i-g_j=na+2r$ and $2\|a\|^2\le\langle a,r\rangle$ by
+\eqref{eq:hdclip}. The square is at most
+$2n^2\|a\|^2+8\|r\|^2$, which gives the claim.
+By \eqref{eq:hdflux}, $2A_z=\sum_{i\sim j} c_{ij}$, so $A_z\ge L$.
+If $k$ moves and there is no merger, the long contact used in
+\eqref{eq:hdlinks} has both ends in the same class as $k$. At
+$z=p_k$ their common translation cancels. The radial part of this
+one term in $2A_{p_k}$ is at least $n/8$. Hence
+\begin{equation}\label{eq:hdcenter}
+ A_{p_k}\ge n/16 \quad\text{if $s_k>0$ and there is no merger.}
+\end{equation}
+
+\leanmap{HDOverlap (\texttt{overlap\_defect}), HDSize
+(\texttt{volume\_step}), HDBalance (\texttt{contact\_balance}),
+HDKernel (\texttt{kernel\_lip}, \texttt{kernel\_move}) and
+HDTilt (\texttt{slope\_pair}, \texttt{strain\_action},
+\texttt{center\_action}).}
+
+\subsection{Moving the positions and then the weights}
+We claim that for every such centre, including in merger rounds,
+\begin{equation}\label{eq:hdtest}
+ Q_y(z)-Q_x(z)+6086n^2F\ge A_z/2 .
+\end{equation}
+First hold the weights fixed. By \eqref{eq:hddrop} and
+$p'_i=p_i-v_i$,
+\[
+ K(p'_i,z)-K(p_i,z)\ge
+ \langle g_i,v_i\rangle-(n/4+1)s_i^2
+ \ge\langle g_i,v_i\rangle-2n s_i^2 .
+\]
+To replace $d_i$ in $A_z$ by $\mu_i$, the amount to subtract is
+\[
+ D=\sum_i(d_i-\mu_i)\langle g_i,v_i\rangle
+   =\frac12\sum_{i\sim j}\|r\|^2
+       \bigl(\langle g_j,w\rangle+\langle g_i-g_j,v_i\rangle\bigr).
+\]
+Indeed $d_i-\mu_i=\sum_{j\sim i}\|r\|^2$, so this follows by
+pairing the two orientations. Completing squares and using
+\eqref{eq:hdslope} gives
+\[
+ \langle g_j,w\rangle\le1/8+162n^2\|w\|^2,\qquad
+ \langle g_i-g_j,v_i\rangle\le c_{ij}/4+4n s_i^2 .
+\]
+Keep $\|r\|^2$ on the constant term and bound it by one on the
+others. Using \eqref{eq:hddiss} gives
+$D\le L/16+81n^2F+A_z/4+2n^2F$.
+Since $\mu_i\le n$, the motion therefore contributes
+\begin{equation}\label{eq:hdmotion}
+ \sum_i\mu_i\bigl(K(p'_i,z)-K(p_i,z)\bigr)
+ \ge 3A_z/4-L/16-85n^2 F.
+\end{equation}
+
+Now take $h_i=K(p'_i,z)$ in \eqref{eq:hdexchange}. On an old
+contact, $\|r'\|\le3$ and
+$\|r'\|^2\le2\|r\|^2+4(s_i^2+s_j^2)$. Consequently
+\[
+ \begin{aligned}
+ |(h_i-h_j)\langle r',w\rangle|
+ &\le9n\|r'\|^2\|w\|\\
+ &\le\|r'\|^2/32+8(9n)^2\|r'\|^2\|w\|^2\\
+ &\le\|r\|^2/16+(s_i^2+s_j^2)/8+6000n^2\|w\|^2 .
+ \end{aligned}
+\]
+After summing, \eqref{eq:hddiss} bounds the error by
+$L/16+6001n^2F$. The first term on the right of
+\eqref{eq:hdexchange} is nonnegative. Add the resulting estimate
+to \eqref{eq:hdmotion} and use $L\le A_z$ to obtain
+\eqref{eq:hdtest}.
+
+\leanmap{HDDefect (\texttt{discount\_edge},
+\texttt{overlap\_action}), HDTransport (\texttt{exchange\_pair},
+\texttt{transport}) and HDTest (\texttt{test\_motion},
+\texttt{test\_contact}, \texttt{test\_step}).}
+
+\subsection{Pairing the tests and counting the rounds}
+For two states of the orbit define
+\[
+ B(x,y)=\sum_k\mu'_k Q_x(p'_k),\qquad
+ P=B(x,x),\qquad H=\sum_k\mu_k A_{p_k}.
+\]
+Here the primed quantities in $B$ always belong to its second
+argument. The symmetry of $K$ gives $B(x,y)=B(y,x)$.
+Apply \eqref{eq:hdtest} at $p_k$ with weight $\mu_k$ and sum to
+bound $B(y,x)-P$ below by $H/2-6086n^2 MF$.
+Apply it again at $p'_k$ with weight $\mu'_k$. Since every
+$A_z\ge0$, we have $P'-B(x,y)\ge-6086n^2 M'F$.
+Add and use $(M+M')F=(M')^2-M^2$ to get
+\begin{equation}\label{eq:hdpair}
+ H/2\le P'-P+6086 n^2\bigl((M')^2-M^2\bigr).
+\end{equation}
+
+Fix a real parameter $q\ge n$. On a round without a merger,
+$q s_k\le1/16+4q^2s_k^2$ and \eqref{eq:hdcenter} yield
+$nq s_k\le A_{p_k}+4nq^2s_k^2$ for moving labels. This also
+holds for stationary labels by nonnegativity. Multiply by $m_k$,
+sum, and use $m_k\le\mu_k$ and \eqref{eq:hddiss}. We obtain
+$nqV\le H+4nq^2F$. If the round moves, \eqref{eq:hdcost} gives
+\[
+ \frac{nq}{128}\le \frac{nqV}{2}+32n^2q F
+ \le H/2+34nq^2 F .
+\]
+It follows from \eqref{eq:hdpair} that the potential
+\[
+ P+6086n^2M^2+34nq^2 M-\frac{nq}{128}S
+\]
+increases by at least $nq/128$ on every moving round. Indeed, in
+a merger the last term alone supplies the increase. The sum of
+the first three is nondecreasing by \eqref{eq:hdpair} and $F\ge0$.
+
+For any prefix of $t$ moving rounds, telescope this increase.
+Using $0\le P\le32n^2M^2$ and $S_0\le n$ gives
+\[
+ (t-n)q\le783104 n M_t^2+4352 q^2(M_t-M_0).
+\]
+This holds for every fixed $q\ge n$, so we may choose
+$q=13\sqrt{nM_t}$ after fixing the prefix, since $M_t\ge n$.
+Use $M_t-M_0\le M_t$ and
+$(783104+4352\cdot169)/13<116815$ to get
+\[
+ t\le n+116815\,M_t\sqrt{nM_t}\le116816\,n^{7/2},
+\]
+where $M_t\le n^2$. This precludes an infinite sequence of moving
+rounds. Take $t$ to be the first fixed time $T$. At a fixed
+profile \eqref{eq:hdflux} with $u_i=x_i$ gives $L=0$. Hence each
+contact is between coincident labels, so $\mu_i=m_i$ and
+$M_T=\sum_\ell a_\ell^2$. Rescaling preserves these multiplicities
+as well as $T$. This proves Theorem~\ref{thm:hd}.
+
+\leanmap{HDDouble (\texttt{paired\_swap}), HDRate
+(\texttt{pressure\_speed}), HDFlexible (\texttt{exact\_pair\_step},
+\texttt{flexible\_rate}, \texttt{earned\_step}), HDBudgetSize
+(\texttt{budget\_size}), HDScale (\texttt{attain\_first}),
+HDSize (\texttt{fixed\_blocks}), HDConcentration
+(\texttt{terminal\_volume}) and HDResult (\texttt{tuned\_bound},
+\texttt{seven\_halves\_prefix}, then \texttt{seven\_halves} and
+\texttt{terminal\_bound} in \texttt{HK.Euclidean}).
+Lean uses a radial field for the
+equivalent last observation about fixed profiles.}
+
+\section{Numerical illustration}\label{sec:illustration}
+This section reports exploratory floating-point computations only.
+It uses a smaller, differently tuned family. No measured value is
+used in the proof. The purpose is to show what successive contacts
+look like at population sizes accessible to simulation.
+
+With end mass $m$ put $p'=\lfloor3m/50\rfloor$ and
+$b'=2\lfloor m/60\rfloor$. Use unit radius and the complete mass list
+\[
+ \begin{gathered}
+ (m,1,4,2,3,2,5,1),\quad (6,1)^{p'},\quad (8,1,6,1)^{b'},\\
+ (6,1)^{p'-1},\quad(5,2,3,2,4,1,m).
+ \end{gathered}
+\]
+For the first two gaps, reflected also at the other end, set
+\[
+ g_1=1-\frac{14}{5m},\qquad
+ g_0=\frac{4g_1}{m+5-4m/(m+1)}.
+\]
+Use $4(1+1/(200m))/(w_iw_{i+1})$ for the other gaps. The program
+starts at time zero, checks each consecutive gap and two-gap span
+and records first contacts across a mass eight. While all gaps
+are positive, consecutive sites are in range and the only extra
+contacts are across the designated triples, it computes site
+displacements from signed neighbour distances and multiplicities,
+then adds the differences of displacements to the gaps. It uses
+binary64 arithmetic. The exit round is the first state outside
+this pattern. In each row it was detected by $g_0+g_1\le1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory runs. The two middle time columns give the first
+and last additions across a mass eight. Exit is the end of the
+observed graph pattern. The runs do not measure freezing times.}
+\label{tab:illustration}
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $n$ & Triples & First & Last & Exit\\
+\midrule
+120 & 430 & 4 & 107 & 1\,283 & 2\,490\\
+240 & 832 & 8 & 342 & 11\,130 & 15\,540\\
+480 & 1\,636 & 16 & 1\,243 & 90\,331 & 107\,896\\
+960 & 3\,258 & 32 & 4\,998 & 729\,860 & 799\,417\\
+1\,440 & 4\,880 & 48 & 11\,326 & 2\,471\,314 & 2\,627\,521\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The additions occurred in reflected pairs from the outside in.
+For example, the last row has 24 distinct addition times. The long
+interval between the first and last additions motivated the repeated
+delay estimate. Threshold decisions in these runs are subject to
+roundoff. Neither the asymptotic rate of this small-parameter family
+nor the optimal leading constant is inferred from the table.
+
+\section{Formal verification and reproducibility}\label{sec:formal}
+The proofs use Lean 4.19.0 and the following revisions.
+\begin{center}
+\small
+\url{https://github.com/tch-netizen/hk-freezing-time-exponent}\\[3pt]
+\begin{tabular}{rl}
+Proof & \texttt{907f59834bd759fb27c7f38565d16424af7512e8}\\
+Mathlib & \texttt{c44e0c8ee63ca166450922a373c7409c5d26b00b}
+\end{tabular}
+\end{center}
+\noindent
+At this proof revision the
+\href{https://github.com/tch-netizen/hk-freezing-time-exponent/actions/runs/50131114931}{scalar run 50131114931}
+checked the original 104 modules, including the line embedding.
+The \href{https://github.com/tch-netizen/hk-freezing-time-exponent/actions/runs/50131114989}{Euclidean run 50131114989}
+rebuilt these and 37 additional modules from source. The two
+workflows check the pinned definitions and the types and axiom
+reports of the main theorems.
+
+In \texttt{Solution.lean}, the two
+unconditional results are \texttt{HK.theta\_cubic}, with the
+quantifiers of Theorem~\ref{thm:main}, and
+\[
+ \texttt{HK.exact\_cubic}\ \colon\
+ \texttt{HK.GrowthExponent 3}\ \land\ \neg\texttt{HK.Statement}.
+\]
+Here \texttt{GrowthExponent} requires finite uniform bounds at every
+size and both exponent inequalities at every sufficiently large size
+for each positive slack. The quadratic statement allows any positive
+integer constant.
+
+The theorem \texttt{HK.Euclidean.cubic\_lower} in \texttt{EuclideanHK.lean}
+proves Corollary~\ref{cor:dim}. The file
+\path{highdim/lean/HDResult.lean} adds the two estimates of
+Theorem~\ref{thm:hd} to this namespace as \texttt{seven\_halves}
+and \texttt{terminal\_bound}.
+The theorem \texttt{subquartic} takes $\varepsilon=1/2$ in the
+bound $Cn^{4-\varepsilon}$. The theorem \texttt{freezing\_bounds}
+pairs this with the uniform cubic lower bound. All these results
+are unconditional. No theorem from the HK literature is used as a
+premise. For each main theorem, the output of
+\texttt{\#print axioms} lists only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+With Git, Elan and Python 3.11 or later, run the following commands.
+\begin{small}
+\begin{verbatim}
+git clone https://github.com/tch-netizen/hk-freezing-time-exponent
+cd hk-freezing-time-exponent
+git checkout 907f59834bd759fb27c7f38565d16424af7512e8
+python3 -B scripts/verify.py --sources-only
+python3 -B highdim/verify_highdim.py --sources-only
+lake exe cache get
+lake build
+lake env python3 -B scripts/verify.py
+lake env python3 -B -u highdim/verify_highdim.py --jobs 3
+\end{verbatim}
+\end{small}
+The last verifier builds the combined source tree in a fresh
+directory. Use \texttt{--jobs 1} to reduce peak memory.
+
+To reproduce Table~\ref{tab:illustration}, run
+\texttt{node scripts/replay\_wire.js} with Node.js in the same
+checkout. A separate CI step compares its five records with
+\texttt{evidence/wire.jsonl}. Lean uses no simulation data.
+
+\section{Open questions}
+\emph{Leading constant.} Does $T(n)/n^3$ converge? Even bounds on its
+limit inferior and limit superior much closer together than those of
+Theorem~\ref{thm:main} would help distinguish waste in the estimates
+from inefficiency in the construction.
+
+\emph{Dimension.} The cubic upper bound remains open even for
+$d=2$. Ye and Goel~\cite{YG} conjecture cubic order in higher
+dimensions. Does each fixed $d\ge2$ admit a cubic upper bound?
+Can the same constant work for all $d$? When a final group contains
+a fixed positive fraction of the population, $M$ is of order $n^2$.
+The refined upper bound in Theorem~\ref{thm:hd} then still has
+order $n^{7/2}$.
+
+\section*{Use of AI and responsibility}
+Claude (Anthropic) assisted with problem selection and review.
+Under the direction of Ting-Chun Huang, OpenAI Codex agents produced
+the construction, mathematical proofs and Lean formalization, and
+assisted in drafting and checking the manuscript. All new theorem
+claims, including the scalar bounds and both Euclidean bounds,
+were machine-checked in Lean. The historical discussion and
+floating-point illustration are separate from those checks.
+Ting-Chun Huang takes full responsibility for the paper.
+
+\bibliographystyle{amsplain}
+{\raggedright\bibliography{references}}
+\end{document}
