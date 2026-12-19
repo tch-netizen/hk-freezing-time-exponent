@@ -2,7 +2,7 @@
 
 On the line, the worst-case number of synchronous updates grows as **Θ(n³)**. In every positive Euclidean dimension it lies between **Ω(n³)** and **$O(n^{7/2})$**, with a uniform upper bound of $116816 n^{7/2}$. The same lower-bound constant works at every sufficiently large population size, in every dimension and at every prescribed positive radius.
 
-[Read the paper](paper/main.pdf) or [build it from source](paper/README.md). The cubic upper bound remains open even in the plane.
+[Read the paper](paper/main.pdf) or [build it from source](paper/README.md). In dimensions two and higher, the [upper bound proved here](highdim/README.md) leaves a gap between the exponents $3$ and $7/2$.
 
 At each update, every person takes the mean opinion of all people within a common listening radius, including themselves. People at precisely the radius count. The first freezing time is the first round whose next update changes no opinion.
 
@@ -20,6 +20,8 @@ The [frozen model](lean/Challenge.lean) and [exponent definition](lean/Exponent.
 [EuclideanHK.lean](lean/EuclideanHK.lean) proves `HK.Euclidean.cubic_lower`. Mapping scalar opinions to a coordinate line and scaling distances with the radius preserves neighbour sets, every update and the exact first freezing time. The model allows coincident opinions and collinear profiles. For the dimension-independent upper bound and its separate verification instructions, see [highdim](highdim/README.md).
 
 The construction starts with a long chain between two crowds. A new contact near the centre holds the next possible contact open. Each wait is at least quadratic in the family index. An estimate on the remaining excess pull lets the proof repeat this argument with the same constants. The constants are large and are not intended to predict the slowest small examples.
+
+**Proof history.** The [original argument](CUBIC_ARGUMENT.md) and the [Round 6 report](REPORT_ROUND6.md) describe the cubic lower bound on the line as unfinished. [Round 7](REPORT_ROUND7.md) completed the induction. The resulting lemma [`chain_delay`](lean/Induction.lean) supplies the lower bound in [the final scalar proof](lean/Solution.lean).
 
 ## Verify and read
 
